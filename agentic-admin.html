@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aigency Admin — Diagnostic Reports</title>
+<style>
+:root {
+  --brand:#252553; --brand-mid:#2e2e6b; --brand-lite:rgba(37,37,83,0.08);
+  --accent:#4F46E5; --accent-g:linear-gradient(135deg,#3730A3,#6366F1);
+  --bg:#F4F5FF; --surface:#fff; --surface2:#ECEEFF; --surface3:#E2E4FF;
+  --border:rgba(37,37,83,0.10); --border2:rgba(37,37,83,0.20);
+  --green:#16A34A; --green-d:rgba(22,163,74,0.10);
+  --amber:#D97706; --amber-d:rgba(217,119,6,0.10);
+  --rose:#E11D48; --rose-d:rgba(225,29,72,0.10);
+  --violet:#7C3AED; --violet-d:rgba(124,58,237,0.10);
+  --text:#1a1a3a; --muted:rgba(26,26,58,0.50); --faint:rgba(26,26,58,0.18);
+  --r:12px; --sidebar:300px; --topbar:60px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.5;font-size:14px}
+
+/* ── ICONS (clean outlined SVG helpers) ── */
+.ico{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ── SCROLLBARS ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ══════════════════════
+   LOGIN
+══════════════════════ */
+#login-screen{position:fixed;inset:0;z-index:999;background:var(--brand);display:flex;align-items:center;justify-content:center;padding:24px}
+#login-screen.hidden{display:none}
+.login-card{background:#fff;border-radius:20px;padding:40px 36px;width:100%;max-width:380px;box-shadow:0 24px 64px rgba(0,0,0,0.30)}
+.login-logo{width:56px;height:56px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;margin-bottom:20px;overflow:hidden}
+.login-logo svg{width:56px;height:56px}
+.login-card h1{font-size:22px;font-weight:800;color:var(--brand);margin-bottom:4px}
+.login-card p{font-size:13px;color:var(--muted);margin-bottom:28px}
+.lf{margin-bottom:16px}
+.lf label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+.lf input{width:100%;padding:11px 14px;border:1.5px solid var(--border2);border-radius:10px;font-size:15px;font-family:inherit;outline:none;color:var(--text);background:var(--bg);transition:border .15s}
+.lf input:focus{border-color:var(--accent)}
+.login-btn{width:100%;padding:13px;border:none;border-radius:10px;background:var(--brand);color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;transition:background .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.login-btn:hover{background:var(--brand-mid)}
+.login-err{font-size:12px;color:var(--rose);margin-top:8px;min-height:14px}
+
+/* ══════════════════════
+   APP SHELL
+══════════════════════ */
+#app{height:100%;display:flex;flex-direction:column}
+#app.hidden{display:none}
+
+/* Topbar */
+.topbar{flex-shrink:0;height:var(--topbar);background:var(--brand);display:flex;align-items:center;padding:0 24px;gap:16px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.topbar-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.topbar-icon{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.14);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.topbar-icon svg{width:32px;height:32px}
+.topbar-title{font-size:15px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.topbar-divider{width:1px;height:20px;background:rgba(255,255,255,0.15)}
+.topbar-subtitle{font-size:12px;color:rgba(255,255,255,0.50)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.topbar-stat{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.14);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;color:rgba(255,255,255,0.85)}
+.topbar-stat .val{font-weight:800;color:#fff}
+.topbar-search{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:6px 14px}
+.topbar-search input{background:transparent;border:none;outline:none;color:#fff;font-size:13px;width:160px}
+.topbar-search input::placeholder{color:rgba(255,255,255,0.45)}
+.topbar-search svg{opacity:.5}
+.btn-signout{background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.20);border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;color:rgba(255,255,255,0.75);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px}
+.btn-signout:hover{background:rgba(255,255,255,0.18)}
+
+/* Main body */
+.app-body{flex:1;display:flex;overflow:hidden}
+
+/* ══════════════════════
+   SIDEBAR
+══════════════════════ */
+.sidebar{width:var(--sidebar);flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-head{flex-shrink:0;padding:16px 18px 12px;border-bottom:1px solid var(--border)}
+.sidebar-head-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sidebar-head-row h3{font-size:13px;font-weight:700;color:var(--text)}
+.count-pill{font-size:11px;font-weight:700;background:var(--brand-lite);color:var(--brand);padding:2px 8px;border-radius:10px}
+.filter-tabs{display:flex;gap:4px}
+.ftab{flex:1;padding:6px 8px;border-radius:8px;border:none;background:transparent;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s;text-align:center}
+.ftab.active{background:var(--brand);color:#fff}
+.sidebar-list{flex:1;overflow-y:auto}
+
+/* Case group header */
+.case-group-header{padding:12px 18px 10px;border-bottom:1px solid var(--border);cursor:pointer;background:var(--surface2);transition:background .12s}
+.case-group-header:hover{background:var(--surface3)}
+.case-group-header.selected{background:var(--brand-lite);border-left:3px solid var(--accent);padding-left:15px}
+.case-group-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.case-group-icon{width:26px;height:26px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.case-group-icon svg{stroke:white}
+.case-group-info{flex:1;min-width:0}
+.case-group-name{font-size:13px;font-weight:800;color:var(--brand);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.case-group-meta{font-size:11px;color:var(--muted)}
+.case-group-badge{font-size:10px;font-weight:700;background:var(--accent-g);color:#fff;padding:2px 8px;border-radius:10px;flex-shrink:0}
+.case-group-code{font-size:10px;color:var(--muted);font-family:monospace;letter-spacing:.04em}
+/* Indented cards inside a group */
+.sub-in-group{padding-left:22px;background:var(--surface)}
+.sub-in-group.selected{padding-left:19px}
+
+/* Submission card */
+.sub-card{padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;position:relative}
+.sub-card:hover{background:var(--bg)}
+.sub-card.selected{background:var(--brand-lite);border-left:3px solid var(--brand)}
+.sub-card.selected{padding-left:15px}
+.sub-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:5px}
+.sub-name{font-size:14px;font-weight:700;color:var(--text)}
+.sub-date{font-size:11px;color:var(--muted);white-space:nowrap}
+.sub-company{font-size:12px;color:var(--muted);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge.industry{background:var(--surface2);color:var(--brand)}
+.badge.agent-automation{background:var(--green-d);color:var(--green)}
+.badge.agent-augmentation{background:var(--amber-d);color:var(--amber)}
+.badge.agent-intelligence{background:var(--violet-d);color:var(--violet)}
+.badge.agent-orchestration{background:var(--rose-d);color:var(--rose)}
+.badge.score{background:var(--brand-lite);color:var(--brand)}
+.badge.reviewed{background:rgba(22,163,74,0.12);color:var(--green)}
+.badge.new-badge{background:rgba(79,70,229,0.12);color:var(--accent)}
+.sub-empty{padding:40px 24px;text-align:center;color:var(--muted);font-size:13px}
+.sub-empty svg{display:block;margin:0 auto 12px;opacity:.25}
+
+/* ══════════════════════
+   MAIN PANE
+══════════════════════ */
+.main-pane{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.main-placeholder{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;color:var(--muted)}
+.main-placeholder svg{opacity:.2}
+.main-placeholder p{font-size:14px}
+
+/* Detail header */
+.detail-header{flex-shrink:0;padding:20px 28px 0;border-bottom:1px solid var(--border);background:var(--surface)}
+.detail-header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.detail-name{font-size:22px;font-weight:800;color:var(--brand);margin-bottom:3px}
+.detail-meta{font-size:13px;color:var(--muted)}
+.detail-meta a{color:var(--accent);text-decoration:none}
+.detail-meta a:hover{text-decoration:underline}
+.detail-actions{display:flex;gap:8px;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-mid)}
+.btn-secondary{background:var(--surface2);color:var(--brand);border:1px solid var(--border2)}
+.btn-secondary:hover{background:var(--surface3)}
+.btn-danger{background:var(--rose-d);color:var(--rose);border:1px solid rgba(225,29,72,0.15)}
+.btn-danger:hover{background:rgba(225,29,72,0.18)}
+.btn-success{background:var(--green-d);color:var(--green);border:1px solid rgba(22,163,74,0.20)}
+.btn-success:hover{background:rgba(22,163,74,0.20)}
+
+/* Tabs */
+.detail-tabs{display:flex;gap:0;margin-top:2px}
+.dtab{padding:10px 20px;border:none;background:transparent;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;display:flex;align-items:center;gap:7px}
+.dtab.active{color:var(--brand);border-bottom-color:var(--brand)}
+.dtab:hover:not(.active){color:var(--text)}
+
+/* Tab panels */
+.tab-panels{flex:1;overflow:hidden;background:var(--bg)}
+.tab-panel{display:none;height:100%;overflow-y:auto;padding:24px 28px}
+.tab-panel.active{display:block}
+
+/* ── Overview ── */
+.ov-grid{display:grid;grid-template-columns:200px 1fr;gap:20px;margin-bottom:20px}
+.score-circle-wrap{background:var(--surface);border-radius:var(--r);padding:24px 20px;text-align:center;border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.score-donut{position:relative;width:100px;height:100px}
+.score-donut svg{transform:rotate(-90deg)}
+.score-donut-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.score-donut-val{font-size:28px;font-weight:800;color:var(--brand)}
+.score-donut-lbl{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.score-agent-name{font-size:14px;font-weight:700;color:var(--text);text-align:center}
+.score-agent-tagline{font-size:11px;color:var(--muted);text-align:center;line-height:1.4}
+
+.ov-right{display:flex;flex-direction:column;gap:14px}
+.metrics-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metric-card{background:var(--surface);border-radius:var(--r);padding:16px;border:1px solid var(--border)}
+.metric-val{font-size:26px;font-weight:800;color:var(--brand)}
+.metric-lbl{font-size:11px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+
+.section-card{background:var(--surface);border-radius:var(--r);padding:18px 20px;border:1px solid var(--border);margin-bottom:14px}
+.section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+
+/* Benchmark bars */
+.bm-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bm-label{font-size:12px;color:var(--text);width:120px;flex-shrink:0}
+.bm-bars{flex:1;display:flex;flex-direction:column;gap:3px}
+.bm-track{height:5px;border-radius:3px;background:var(--surface3);position:relative}
+.bm-fill{height:100%;border-radius:3px;transition:width .6s .1s}
+.bm-fill.score-bar{background:var(--accent-g)}
+.bm-fill.bench-bar{background:var(--border2)}
+.bm-legend{display:flex;gap:12px;margin-bottom:10px}
+.bm-legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.bm-legend-dot{width:8px;height:8px;border-radius:2px}
+.bm-pct{font-size:11px;color:var(--muted);width:28px;text-align:right;flex-shrink:0}
+
+/* Chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 10px;border-radius:8px;font-size:12px;font-weight:500}
+.chip-brand{background:var(--brand-lite);color:var(--brand)}
+.chip-rose{background:var(--rose-d);color:var(--rose)}
+
+/* Key issue callout */
+.key-issue-box{background:linear-gradient(135deg,rgba(37,37,83,0.06),rgba(79,70,229,0.06));border:1.5px solid rgba(79,70,229,0.20);border-radius:var(--r);padding:16px 18px;display:flex;gap:14px;align-items:flex-start}
+.key-issue-icon{width:36px;height:36px;background:var(--brand);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.key-issue-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:5px}
+.key-issue-text{font-size:14px;color:var(--text);line-height:1.6;font-style:italic}
+
+/* Agent card */
+.agent-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.agent-card-accent{height:4px;width:100%}
+.agent-card-body{padding:20px}
+.agent-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.agent-name-block{flex:1}
+.agent-name{font-size:18px;font-weight:800;color:var(--text);line-height:1.2;margin-bottom:4px}
+.agent-process-ref{font-size:12px;color:var(--muted);margin-bottom:10px}
+.agent-type-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.agent-type-badge.automation{background:rgba(34,197,94,.12);color:#16a34a}
+.agent-type-badge.intelligence{background:rgba(99,102,241,.12);color:#4f46e5}
+.agent-type-badge.augmentation{background:rgba(245,158,11,.12);color:#b45309}
+.agent-type-badge.orchestration{background:rgba(34,211,238,.12);color:#0891b2}
+.agent-confidence{text-align:right;flex-shrink:0}
+.agent-conf-val{font-size:20px;font-weight:800;color:var(--text)}
+.agent-conf-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:1px}
+.agent-what{font-size:14px;color:var(--text);line-height:1.6;margin-bottom:10px;font-weight:500}
+.agent-rationale{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:14px;padding:10px 12px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--border2)}
+.agent-caps-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.agent-caps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.agent-cap{padding:5px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--text);font-weight:500}
+.agent-phases{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.agent-phase{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.agent-phase-num{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:3px}
+.agent-phase-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:2px}
+.agent-phase-desc{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* Industry context */
+.context-box{background:var(--surface2);border-radius:var(--r);padding:14px 16px;font-size:13px;color:var(--muted);line-height:1.6;border:1px solid var(--border)}
+
+/* ── Answers tab ── */
+.qa-card{background:var(--surface);border-radius:var(--r);padding:16px 20px;border:1px solid var(--border);margin-bottom:12px}
+.qa-q{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.qa-q-num{width:20px;height:20px;background:var(--brand);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+.qa-a{font-size:14px;color:var(--text);line-height:1.65}
+
+/* ── Email tab ── */
+.email-pane{height:100%;display:flex;flex-direction:column}
+.email-fields{flex-shrink:0;padding:16px 20px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.email-field{display:flex;align-items:center;gap:10px}
+.email-field-lbl{font-size:12px;font-weight:700;color:var(--muted);width:56px;flex-shrink:0}
+.email-field input{flex:1;border:1px solid var(--border2);border-radius:8px;padding:7px 12px;font-size:13px;font-family:inherit;outline:none;color:var(--text);background:var(--bg);transition:border .15s}
+.email-field input:focus{border-color:var(--accent)}
+.email-toolbar{flex-shrink:0;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.email-toolbar-label{font-size:12px;color:var(--muted);margin-right:auto}
+.email-body{flex:1;overflow-y:auto;padding:0 20px 20px}
+.email-editor{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-top:16px;overflow:hidden}
+.email-editor-head{background:var(--brand);padding:24px 28px}
+.email-editor-head-name{font-size:20px;font-weight:800;color:#fff;margin-bottom:4px}
+.email-editor-head-sub{font-size:13px;color:rgba(255,255,255,0.60)}
+.email-content{padding:28px;outline:none;font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.8;color:#1a1a2e;min-height:400px}
+.email-content:focus{box-shadow:0 0 0 2px rgba(79,70,229,0.20) inset}
+.email-content h2{font-size:17px;font-weight:700;color:#252553;margin:24px 0 8px;font-family:-apple-system,sans-serif}
+.email-content h3{font-size:14px;font-weight:700;color:#252553;margin:18px 0 6px;font-family:-apple-system,sans-serif}
+.email-content p{margin-bottom:14px}
+.email-content ul{padding-left:20px;margin-bottom:14px}
+.email-content li{margin-bottom:5px}
+.email-content .metric-line{display:flex;gap:0;margin:16px 0;border:1px solid #e2e4ff;border-radius:10px;overflow:hidden}
+.email-content .metric-cell{flex:1;padding:12px 16px;text-align:center;border-right:1px solid #e2e4ff}
+.email-content .metric-cell:last-child{border-right:none}
+.email-content .m-val{font-size:20px;font-weight:800;color:#252553;font-family:-apple-system,sans-serif}
+.email-content .m-lbl{font-size:11px;color:#9999bb;text-transform:uppercase;letter-spacing:.04em;font-family:-apple-system,sans-serif}
+.email-content .highlight{background:#f4f5ff;border-left:4px solid #4F46E5;padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0;font-family:-apple-system,sans-serif;font-size:14px}
+.email-content .key-callout{background:#f4f5ff;border:1.5px solid rgba(79,70,229,0.25);border-radius:10px;padding:14px 18px;margin:16px 0;font-family:-apple-system,sans-serif;font-size:14px}
+.email-content .key-callout strong{color:#252553}
+.email-content .sign-off{margin-top:28px;padding-top:18px;border-top:1px solid #e2e4ff;font-family:-apple-system,sans-serif;font-size:13px;color:#9999bb}
+.email-footer{font-size:12px;color:#9999bb;border-top:1px solid #e2e4ff;padding-top:14px;margin-top:20px;font-family:-apple-system,sans-serif}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--brand);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════
+     LOGIN
+══════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg viewBox="92 215 411 411" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#fff" stroke="#fff" stroke-width="3" stroke-miterlimit="10" d="M342.96,555.32l13.4-15.42c5.16-5.94,12.08-9.14,20.09-10.02,2.47-11.1,11.1-18.89,22.04-19.33,10.7-.43,21.16,6.06,23.92,16.95,3.32,13.09-4.8,25.3-17.38,28.33-12.38,2.99-24.66-4.48-28.42-17.28-6.16.98-10.98,4.01-14.8,8.33l-12.63,14.27c-11.5,12.99-29.32,17.03-45.39,10.94-7.09-2.69-9.34-9.04-13.42-14.57-3.27-4.43-7.31.9-7.88-18.3-11.14-2.92-29.04-8.95-28.33-23.01-19.09-5.1-36.35-13.06-51.33-25.38-17.66-14.53-30.41-35.17-31.48-58.38-.34-7.31,3.07-13.18,8.85-17.09l.25-27.58c.06-7.2,4.73-13.23,11.94-14.26l6.65-.95c3.82-38.06,31.94-62.29,68.84-66.56,2.3-2.54,4.61-4.74,7.66-7.28l-6.82-11.24c-6.33,1.1-11.84-1.88-14.02-6.69-2.74-6.05-.36-12.62,4.38-15.54,5.43-3.34,11.85-2.57,15.84,1.75,4.19,4.53,4.54,11.27.31,16.72l7.34,12.72c7.67-.52,14.8-.66,22.86.07l6.82-12.24c-4.46-5.21-4.57-11.95-.3-16.84,3.82-4.36,11.03-5.61,16.18-2.14s7.25,10.48,3.84,16.25c-2.83,4.81-7.9,6.4-13.54,6.55l-6.05,10.66,7.73,6.96c35.76,4.75,63.91,28.26,68.21,65.33,9.81,1.59,19.12,5.73,18.95,17.31l-.39,27.04c6.44,3.71,9.69,9.71,9.51,17.05-.36,14.84-5.5,28.59-13.94,40.77-16.32,23.56-41.88,36.14-68.86,43.78-.97,13.34-16.57,19.12-27.73,21.88-1.21,8.72,2.15,11.55-5.24,17.52,4.02,14.52,30.79,12.19,42.31-1.08ZM271.13,275.53c0-2.93-2.37-5.3-5.3-5.3s-5.3,2.37-5.3,5.3,2.37,5.3,5.3,5.3,5.3-2.37,5.3-5.3ZM326.34,275.61c0-2.9-2.35-5.24-5.24-5.24s-5.24,2.35-5.24,5.24,2.35,5.24,5.24,5.24,5.24-2.35,5.24-5.24ZM360.4,465.61c10.65-6.34,16.7-15.95,18.09-28.08,2.08-18.14,3.06-36.1,3.1-54.51.03-10.51-1.36-20.54-5.3-30.11-8.9-21.67-30.93-36.2-53.07-39.16-.36,3.06-1.64,4.69-3.73,4.62-5.22-.2-2.65-12.26-15.76-14.29-38.1-5.91-28.23,17.87-37.56,14.31-1.22-.47-2.08-2.35-2.66-4.32-31.71,4.76-56.46,29.27-57.56,62.04-.66,19.68.79,38.89,2.81,58.48,1.39,13.52,8.17,24.51,19.84,31.32,26.35,15.38,70.58,15.71,100.04,10.8,11.41-1.9,21.81-5.18,31.76-11.1ZM399.06,418.74c1-10.83,1.09-21.22.67-31.66-.21-5.1-6.42-8.24-10.55-7.72l-1.88,45.35c4.03,1.12,11.26-.48,11.77-5.97ZM200.46,424.9l-1.9-43.72c-2.74-1.81-10.1-.47-10.44,4.21-.82,11.2-1.37,22.58.09,33.71.92,4.62,8.79,6.75,12.25,5.8ZM254.68,507.11c4.35-6.12,16.2-.65,21.94,1.84,15.45,6.7,19.15,6.04,33.71-.32,6.66-2.91,17.76-8.15,22.91-1.03,25.29-6.8,48.69-19.31,63.44-41.53,6.45-9.71,10.49-20.41,11.13-32.07.19-3.54-.85-6.88-3.23-9.05-6.04,8.4-16.88,6.78-17.95,8.8-2,3.77-.03,23.91-21.78,37.58-27.23,17.12-75.5,17.42-106.53,12.05-28.6-4.94-54.54-17.61-56.73-50.11-7.71-.68-13.89-3.05-19.37-8.15-5.17,8.74.39,24.3,4.31,32.04,13.57,26.79,40.17,42.42,68.16,49.96ZM290.87,535.91l-.07,10.14c-.01,1.57,1.28,3.42,2.56,3.75,1.42.36,4.27-.71,4.24-2.1l-.3-12.02c-.16-6.28,9.93-2.41,24-11.55,3.62-2.35,4.86-6.73,2.89-10.48l-13.88,4.9c-16.72,5.9-30.53,2.35-47.16-4.26-1.28,3.35-.11,7.42,3.17,9.62,14.92,10.05,24.6,5.7,24.55,12.01ZM415.76,533.42c0-8.83-7.16-15.99-15.99-15.99s-15.99,7.16-15.99,15.99,7.16,15.99,15.99,15.99,15.99-7.16,15.99-15.99Z"/>
+          <path fill="#fff" fill-rule="evenodd" stroke="none" d="M356.87,453.08c-16.84,13.56-52.01,13.36-73.24,12.75-14.47-.41-28.52-1.89-41.86-6.81-11.09-4.09-18.94-12.39-20.86-24.26-2.76-17-3.18-34.46-.41-51.46,3.48-21.41,21.85-29.81,41.1-33.22,25.8-4.58,64.06-4.35,87.64,8.03,10.56,5.55,16.98,15.26,18.64,27.28,2.25,16.31,1.95,32.85-.97,49.05-1.32,7.31-4.36,14.07-10.04,18.64ZM346.14,451.68c14.83-6.84,14.82-20.55,15.78-35.51.68-10.61.57-21.01-1.25-31.43-1.53-8.75-6.28-15.67-14.06-19.9s-15.65-6.73-24.41-8.05c-18.64-2.81-37.19-2.87-55.84-.41-8.22,1.08-15.85,3.34-23.1,6.93-9.36,4.63-15,12.95-16.25,23.37-1.91,16-1.76,32.04,1.13,47.92,3.08,16.95,22.78,21.39,37.47,22.82,21.38,2.07,61.16,3.22,80.54-5.72Z"/>
+          <path fill="#fff" stroke="none" d="M299.06,444.01c-11.39,2.42-22.78-3.37-26.4-14.51-.65-2.01-.64-4.46.27-6.43l43.69.13c.06,11.11-7.74,18.72-17.57,20.81Z"/>
+          <circle fill="#fff" stroke="none" cx="260.07" cy="399.38" r="13.27"/>
+          <circle fill="#fff" stroke="none" cx="328.14" cy="399.37" r="13.22"/>
+      </svg>
+    </div>
+    <h1>Aigency Admin</h1>
+    <p>Sign in to review diagnostic submissions and manage customer reports.</p>
+    <div class="lf"><label>Username</label><input type="text" id="user-input" placeholder="Username" autocomplete="username"></div>
+    <div class="lf"><label>Password</label><input type="password" id="pw-input" placeholder="Password" autocomplete="current-password"></div>
+    <p class="login-err" id="login-err"></p>
+    <button class="login-btn" id="login-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+      Sign in
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     APP
+══════════════════════ -->
+<div id="app" class="hidden">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-icon">
+        <svg viewBox="92 215 411 411" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#fff" stroke="#fff" stroke-width="3" stroke-miterlimit="10" d="M342.96,555.32l13.4-15.42c5.16-5.94,12.08-9.14,20.09-10.02,2.47-11.1,11.1-18.89,22.04-19.33,10.7-.43,21.16,6.06,23.92,16.95,3.32,13.09-4.8,25.3-17.38,28.33-12.38,2.99-24.66-4.48-28.42-17.28-6.16.98-10.98,4.01-14.8,8.33l-12.63,14.27c-11.5,12.99-29.32,17.03-45.39,10.94-7.09-2.69-9.34-9.04-13.42-14.57-3.27-4.43-7.31.9-7.88-18.3-11.14-2.92-29.04-8.95-28.33-23.01-19.09-5.1-36.35-13.06-51.33-25.38-17.66-14.53-30.41-35.17-31.48-58.38-.34-7.31,3.07-13.18,8.85-17.09l.25-27.58c.06-7.2,4.73-13.23,11.94-14.26l6.65-.95c3.82-38.06,31.94-62.29,68.84-66.56,2.3-2.54,4.61-4.74,7.66-7.28l-6.82-11.24c-6.33,1.1-11.84-1.88-14.02-6.69-2.74-6.05-.36-12.62,4.38-15.54,5.43-3.34,11.85-2.57,15.84,1.75,4.19,4.53,4.54,11.27.31,16.72l7.34,12.72c7.67-.52,14.8-.66,22.86.07l6.82-12.24c-4.46-5.21-4.57-11.95-.3-16.84,3.82-4.36,11.03-5.61,16.18-2.14s7.25,10.48,3.84,16.25c-2.83,4.81-7.9,6.4-13.54,6.55l-6.05,10.66,7.73,6.96c35.76,4.75,63.91,28.26,68.21,65.33,9.81,1.59,19.12,5.73,18.95,17.31l-.39,27.04c6.44,3.71,9.69,9.71,9.51,17.05-.36,14.84-5.5,28.59-13.94,40.77-16.32,23.56-41.88,36.14-68.86,43.78-.97,13.34-16.57,19.12-27.73,21.88-1.21,8.72,2.15,11.55-5.24,17.52,4.02,14.52,30.79,12.19,42.31-1.08ZM271.13,275.53c0-2.93-2.37-5.3-5.3-5.3s-5.3,2.37-5.3,5.3,2.37,5.3,5.3,5.3,5.3-2.37,5.3-5.3ZM326.34,275.61c0-2.9-2.35-5.24-5.24-5.24s-5.24,2.35-5.24,5.24,2.35,5.24,5.24,5.24,5.24-2.35,5.24-5.24ZM360.4,465.61c10.65-6.34,16.7-15.95,18.09-28.08,2.08-18.14,3.06-36.1,3.1-54.51.03-10.51-1.36-20.54-5.3-30.11-8.9-21.67-30.93-36.2-53.07-39.16-.36,3.06-1.64,4.69-3.73,4.62-5.22-.2-2.65-12.26-15.76-14.29-38.1-5.91-28.23,17.87-37.56,14.31-1.22-.47-2.08-2.35-2.66-4.32-31.71,4.76-56.46,29.27-57.56,62.04-.66,19.68.79,38.89,2.81,58.48,1.39,13.52,8.17,24.51,19.84,31.32,26.35,15.38,70.58,15.71,100.04,10.8,11.41-1.9,21.81-5.18,31.76-11.1ZM399.06,418.74c1-10.83,1.09-21.22.67-31.66-.21-5.1-6.42-8.24-10.55-7.72l-1.88,45.35c4.03,1.12,11.26-.48,11.77-5.97ZM200.46,424.9l-1.9-43.72c-2.74-1.81-10.1-.47-10.44,4.21-.82,11.2-1.37,22.58.09,33.71.92,4.62,8.79,6.75,12.25,5.8ZM254.68,507.11c4.35-6.12,16.2-.65,21.94,1.84,15.45,6.7,19.15,6.04,33.71-.32,6.66-2.91,17.76-8.15,22.91-1.03,25.29-6.8,48.69-19.31,63.44-41.53,6.45-9.71,10.49-20.41,11.13-32.07.19-3.54-.85-6.88-3.23-9.05-6.04,8.4-16.88,6.78-17.95,8.8-2,3.77-.03,23.91-21.78,37.58-27.23,17.12-75.5,17.42-106.53,12.05-28.6-4.94-54.54-17.61-56.73-50.11-7.71-.68-13.89-3.05-19.37-8.15-5.17,8.74.39,24.3,4.31,32.04,13.57,26.79,40.17,42.42,68.16,49.96ZM290.87,535.91l-.07,10.14c-.01,1.57,1.28,3.42,2.56,3.75,1.42.36,4.27-.71,4.24-2.1l-.3-12.02c-.16-6.28,9.93-2.41,24-11.55,3.62-2.35,4.86-6.73,2.89-10.48l-13.88,4.9c-16.72,5.9-30.53,2.35-47.16-4.26-1.28,3.35-.11,7.42,3.17,9.62,14.92,10.05,24.6,5.7,24.55,12.01ZM415.76,533.42c0-8.83-7.16-15.99-15.99-15.99s-15.99,7.16-15.99,15.99,7.16,15.99,15.99,15.99,15.99-7.16,15.99-15.99Z"/>
+            <path fill="#fff" fill-rule="evenodd" stroke="none" d="M356.87,453.08c-16.84,13.56-52.01,13.36-73.24,12.75-14.47-.41-28.52-1.89-41.86-6.81-11.09-4.09-18.94-12.39-20.86-24.26-2.76-17-3.18-34.46-.41-51.46,3.48-21.41,21.85-29.81,41.1-33.22,25.8-4.58,64.06-4.35,87.64,8.03,10.56,5.55,16.98,15.26,18.64,27.28,2.25,16.31,1.95,32.85-.97,49.05-1.32,7.31-4.36,14.07-10.04,18.64ZM346.14,451.68c14.83-6.84,14.82-20.55,15.78-35.51.68-10.61.57-21.01-1.25-31.43-1.53-8.75-6.28-15.67-14.06-19.9s-15.65-6.73-24.41-8.05c-18.64-2.81-37.19-2.87-55.84-.41-8.22,1.08-15.85,3.34-23.1,6.93-9.36,4.63-15,12.95-16.25,23.37-1.91,16-1.76,32.04,1.13,47.92,3.08,16.95,22.78,21.39,37.47,22.82,21.38,2.07,61.16,3.22,80.54-5.72Z"/>
+            <path fill="#fff" stroke="none" d="M299.06,444.01c-11.39,2.42-22.78-3.37-26.4-14.51-.65-2.01-.64-4.46.27-6.43l43.69.13c.06,11.11-7.74,18.72-17.57,20.81Z"/>
+            <circle fill="#fff" stroke="none" cx="260.07" cy="399.38" r="13.27"/>
+            <circle fill="#fff" stroke="none" cx="328.14" cy="399.37" r="13.22"/>
+        </svg>
+      </div>
+      <span class="topbar-title">Aigency</span>
+      <div class="topbar-divider"></div>
+      <span class="topbar-subtitle">Admin</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-stat">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".7"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+        <span class="val" id="stat-total">0</span> submissions
+      </div>
+      <div class="topbar-stat">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".7"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="val" id="stat-week">0</span> this week
+      </div>
+      <div class="topbar-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Search submissions…">
+      </div>
+      <button class="btn-signout" id="signout-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        Sign out
+      </button>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="app-body">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-head">
+        <div class="sidebar-head-row">
+          <h3>Submissions</h3>
+          <span class="count-pill" id="list-count">0</span>
+        </div>
+        <div class="filter-tabs">
+          <button class="ftab active" data-filter="all">All</button>
+          <button class="ftab" data-filter="new">New</button>
+          <button class="ftab" data-filter="reviewed">Reviewed</button>
+        </div>
+      </div>
+      <div class="sidebar-list" id="sidebar-list"></div>
+    </div>
+
+    <!-- Main pane -->
+    <div class="main-pane" id="main-pane">
+      <div class="main-placeholder" id="main-placeholder">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+        <p>Select a submission to review</p>
+      </div>
+      <div id="detail-view" style="display:none;flex-direction:column;height:100%">
+        <!-- injected by renderDetail() -->
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════
+   CONSTANTS
+══════════════════════ */
+const ADMIN_USER = 'admin';
+const PASS = 'admin';
+const KEY  = 'aigency_diagnostics';
+
+const IND = {
+  maritime:     {bench:{rep:62,rule:58,data:55,pain:70,vol:65},label:'Maritime / Shipping',   context:'The maritime sector faces significant manual overhead in documentation, compliance reporting and fleet coordination — areas where structured AI agents deliver rapid returns.'},
+  healthcare:   {bench:{rep:58,rule:72,data:60,pain:82,vol:55},label:'Healthcare / Pharma',   context:'Healthcare organisations carry high rule-based compliance processes — ideal for AI augmentation — while data sensitivity requires careful governance frameworks.'},
+  finance:      {bench:{rep:70,rule:75,data:68,pain:75,vol:72},label:'Finance / Insurance',   context:'Financial services lead in agentic readiness due to well-structured data and clear rule sets. Automation and intelligence agents deliver measurable ROI in reporting, compliance and client servicing.'},
+  retail:       {bench:{rep:65,rule:60,data:70,pain:68,vol:80},label:'Retail / E-commerce',   context:'Retail\'s high transaction volumes and digital-first data infrastructure make it well-suited for volume-driven automation agents.'},
+  manufacturing:{bench:{rep:68,rule:65,data:58,pain:72,vol:75},label:'Manufacturing',         context:'Manufacturing benefits most from agents that bridge operational data silos — connecting ERP, floor systems and logistics into coherent automated workflows.'},
+  technology:   {bench:{rep:55,rule:52,data:72,pain:60,vol:62},label:'Technology / SaaS',     context:'Tech companies typically have strong data infrastructure but processes requiring more judgment — making augmentation and intelligence agents the highest-value entry points.'},
+  government:   {bench:{rep:72,rule:80,data:50,pain:78,vol:60},label:'Government / Public',   context:'Public sector organisations have highly rule-based, repeatable processes but often lag in digitisation. Automation agents targeting documentation show strong ROI.'},
+  education:    {bench:{rep:60,rule:65,data:48,pain:65,vol:58},label:'Education',             context:'Education institutions carry significant administrative burden with moderate digitisation. Agents focused on scheduling, reporting and communications deliver meaningful time savings.'},
+  other:        {bench:{rep:60,rule:60,data:58,pain:65,vol:63},label:'Other',                 context:'Across sectors, organisations with clear process pain and accessible data see the strongest early returns from AI agents — regardless of industry.'}
+};
+
+const AGENTS = {
+  Automation: {
+    emoji:'⚡', tagline:'High-frequency, rule-based — runs without human involvement.',
+    accentColor:'#22c55e', badgeClass:'automation',
+    what:'Executes your high-volume, rule-based process end-to-end without human involvement — triggering on schedule or event, processing inputs, and delivering outputs automatically.',
+    rationale:'Your process scores highly on both repetitiveness and rule clarity — the two primary conditions for full automation. An Automation Agent executes end-to-end without oversight, freeing your team entirely from manual execution and eliminating error-prone handoffs.',
+    caps:['Document generation & filing','Data extraction & transformation','Scheduled reporting','Invoice & order processing','Automated notifications','Audit trail generation'],
+    phases:[
+      {num:'Phase 1',title:'Map & validate',desc:'Document current process steps, business rules, and exception cases to define the automation boundary'},
+      {num:'Phase 2',title:'Build & integrate',desc:'Deploy the agent and connect to your existing systems via APIs or RPA connectors'},
+      {num:'Phase 3',title:'Monitor & optimise',desc:'Track run rates, handle edge cases, and progressively reduce manual exceptions'}
+    ]
+  },
+  Intelligence: {
+    emoji:'🧠', tagline:'Data-rich analysis and decision support.',
+    accentColor:'#6366f1', badgeClass:'intelligence',
+    what:'Analyses structured and unstructured data across your systems to surface patterns, score risk, and recommend actions — giving your team clear signals instead of raw data.',
+    rationale:'With strong data availability and structured decision criteria, your process suits an Intelligence Agent that analyses inputs, surfaces patterns and recommends next actions — accelerating decisions without replacing human judgement where it matters.',
+    caps:['Trend analysis & forecasting','Risk scoring & flagging','Performance dashboards','Market monitoring','Anomaly detection','Natural language summaries'],
+    phases:[
+      {num:'Phase 1',title:'Data audit',desc:'Identify, assess, and clean the data sources the agent will reason over'},
+      {num:'Phase 2',title:'Model & calibrate',desc:'Train scoring models, set decision thresholds, and validate outputs against known cases'},
+      {num:'Phase 3',title:'Integrate & iterate',desc:'Embed outputs in your workflows and refine continuously as new data flows in'}
+    ]
+  },
+  Augmentation: {
+    emoji:'🤝', tagline:'Human-in-the-loop — AI handles groundwork, your team decides.',
+    accentColor:'#f59e0b', badgeClass:'augmentation',
+    what:'Handles the research, drafting, and preparation work so your team spends time only on review and final decisions — cutting effort by 60–80% while keeping human oversight exactly where it matters.',
+    rationale:'Your process involves significant pain and repetitiveness but requires human judgement at key decision points. An Augmentation Agent handles preparation and drafting — your team reviews and approves — delivering speed without sacrificing accountability or compliance.',
+    caps:['Draft generation for review','Pre-populated forms & reports','Research and summarisation','Meeting prep & follow-up','First-pass quality checks','Recommendation with rationale'],
+    phases:[
+      {num:'Phase 1',title:'Identify handoffs',desc:'Map precisely where AI preparation ends and human judgement must begin'},
+      {num:'Phase 2',title:'Build review flow',desc:'Create the agent output layer and a streamlined human approval interface'},
+      {num:'Phase 3',title:'Measure & expand',desc:'Track review time saved and extend AI scope where confidence and trust grow'}
+    ]
+  },
+  Orchestration: {
+    emoji:'🔀', tagline:'Multi-step workflows — coordinates agents and systems.',
+    accentColor:'#06b6d4', badgeClass:'orchestration',
+    what:'Coordinates multiple agents, systems, and teams across a complex end-to-end workflow — routing tasks, managing handoffs, and ensuring nothing falls through the cracks at any stage.',
+    rationale:'Your process spans multiple steps, systems or teams — a strong candidate for an Orchestration Agent that coordinates end-to-end workflows, routing tasks and ensuring handoffs happen correctly, with full visibility and auditability at every stage.',
+    caps:['Cross-system workflow management','Multi-department approvals','Customer journey orchestration','Complex scheduling','Escalation routing','Status tracking & alerts'],
+    phases:[
+      {num:'Phase 1',title:'Process mapping',desc:'Document the full workflow, all participants, systems involved, and decision gates'},
+      {num:'Phase 2',title:'Connect & automate',desc:'Build system integrations and deploy sub-agents for each workflow segment'},
+      {num:'Phase 3',title:'Govern & scale',desc:'Add monitoring, exception handling, and expand to adjacent workflows'}
+    ]
+  }
+};
+
+/* ══════════════════════
+   AUTH
+══════════════════════ */
+if(sessionStorage.getItem('aigency_admin')==='1'){
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  init();
+}
+
+document.getElementById('login-btn').addEventListener('click', doLogin);
+document.getElementById('pw-input').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('user-input').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('pw-input').focus(); });
+
+function doLogin(){
+  const u = document.getElementById('user-input').value.trim();
+  const p = document.getElementById('pw-input').value;
+  if(u===ADMIN_USER && p===PASS){
+    sessionStorage.setItem('aigency_admin','1');
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    init();
+  } else {
+    document.getElementById('login-err').textContent='Incorrect username or password — please try again.';
+    document.getElementById('pw-input').value='';
+    document.getElementById('pw-input').focus();
+  }
+}
+
+document.getElementById('signout-btn').addEventListener('click',()=>{
+  sessionStorage.removeItem('aigency_admin');
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('pw-input').value='';
+  document.getElementById('login-err').textContent='';
+  selectedId=null;
+});
+
+/* ══════════════════════
+   DATA
+══════════════════════ */
+function getData(){ return JSON.parse(localStorage.getItem(KEY)||'[]'); }
+function saveData(arr){ localStorage.setItem(KEY,JSON.stringify(arr)); }
+function updateSub(id,patch){
+  const arr=getData(); const i=arr.findIndex(s=>s.id===id);
+  if(i>=0){ Object.assign(arr[i],patch); saveData(arr); }
+}
+function deleteSub(id){ saveData(getData().filter(s=>s.id!==id)); }
+
+function isThisWeek(iso){
+  const d=new Date(iso), now=new Date();
+  const diff=(now-d)/(1000*60*60*24);
+  return diff<7;
+}
+
+/* ══════════════════════
+   STATE
+══════════════════════ */
+let selectedId = null;
+let activeFilter = 'all';
+let searchQ = '';
+
+/* ══════════════════════
+   INIT
+══════════════════════ */
+/* ══════════════════════
+   EXAMPLE SEED DATA
+══════════════════════ */
+function seedExampleData(){
+  const SEED_IDS = [1744574400000, 1744487000000, 1744315200000, 1744142400000];
+  const existing = getData();
+  // Only add seeds that aren't already stored — never overwrite real submissions
+  const missing = SEED_IDS.filter(id => !existing.find(s => s.id === id));
+  if(!missing.length) return;
+  const allExamples = [
+    {
+      id: 1744574400000,
+      date: '2026-04-13T09:14:22.000Z',
+      caseId: 'AIGS8B2K',
+      isJoin: false,
+      reviewed: false,
+      respondent: { name:'Marte Johansen', firstName:'Marte', role:'Head of Compliance Operations', website:'https://www.storebrand.no', company:'Storebrand', industry:'finance', dept:'Compliance' },
+      scores: { agenticScore:85, agentType:'Automation', dimensions:{ repetitiveness:85, ruleBased:82, dataAvailability:88, painLevel:78, volume:90 } },
+      roi: { annualValueGBP:79560, paybackMonths:2, hoursPerWeek:18 },
+      process: 'Our monthly regulatory compliance reporting cycle takes 3–4 days every month. The team manually pulls data from our core banking platform, risk management tool, two CRM databases, and multiple spreadsheets, then consolidates everything into a single report for regulators. Any discrepancy means restarting from scratch. The process is exhausting, highly error-prone, and blocks the whole compliance team for most of the month.',
+      goals: ['Reduce reporting cycle from 4 days to same-day','Eliminate manual data consolidation errors','Free up the compliance team for higher-value analysis work'],
+      constraints: ['GDPR and financial regulatory requirements','Legacy core banking system has limited API access','Auditor sign-off required before any automated process goes live'],
+      findings: [
+        {type:'process+pain', text:'Monthly regulatory compliance reporting — manual data pull across 6 systems, 3–4 days every month'},
+        {type:'key_issue', text:'The monthly compliance documentation burden keeps our best analysts occupied doing data entry instead of actual risk analysis.'}
+      ],
+      transcript: [
+        {step:0, q:'Welcome, Marte! Let\'s find your biggest AI opportunity.', a:'Our monthly regulatory compliance reporting cycle takes 3–4 days every month. The team manually pulls data from our core banking platform, risk management tool, two CRM databases, and multiple spreadsheets, then consolidates everything into a single report for regulators. Any discrepancy means restarting from scratch.'},
+        {step:1, q:'How many hours a week does your team spend on this?', a:'15+ hrs/week — same steps'},
+        {step:2, q:'Could someone follow a written set of rules to do this correctly? And is the data digital?', a:'Clear rules + all digital'},
+        {step:3, q:'If an AI agent took this off your team\'s plate, what would success look like?', a:'Reduce reporting cycle from 4 days to same-day, eliminate manual errors, free up the compliance team for actual risk analysis'},
+        {step:4, q:'What\'s your biggest concern or potential blocker?', a:'GDPR and financial regulatory requirements, legacy core banking API limitations, and getting auditor sign-off before automating'},
+        {step:5, q:'If there was one key issue that would improve your day to day…', a:'The monthly compliance documentation burden keeps our best analysts occupied doing data entry instead of actual risk analysis.'}
+      ],
+      keyIssue: 'The monthly compliance documentation burden keeps our best analysts occupied doing data entry instead of actual risk analysis.',
+      industry: 'finance',
+      industryLabel: 'Finance / Insurance',
+      bench: {rep:70, rule:75, data:68, pain:75, vol:72}
+    },
+    {
+      id: 1744487000000,
+      date: '2026-04-13T14:22:08.000Z',
+      caseId: 'AIGS8B2K',
+      isJoin: true,
+      reviewed: false,
+      respondent: { name:'Erik Haugen', firstName:'Erik', role:'Head of IT & Digital', website:'https://www.storebrand.no', company:'Storebrand', industry:'finance', dept:'IT & Digital' },
+      scores: { agenticScore:78, agentType:'Intelligence', dimensions:{ repetitiveness:65, ruleBased:72, dataAvailability:88, painLevel:70, volume:75 } },
+      roi: { annualValueGBP:61200, paybackMonths:3, hoursPerWeek:14 },
+      process: 'Our risk reporting dashboards are built manually by the data team every week — pulling from three separate data warehouses, cleaning inconsistencies, and formatting reports for senior leadership. The process is error-prone and means risk insights are always 3–4 days delayed. We have the data infrastructure, but it\'s not connected to an automated reporting layer.',
+      goals: ['Real-time risk reporting instead of weekly manual cycles','Single source of truth connecting our three data warehouses','Reduce analyst time spent on data wrangling by 80%'],
+      constraints: ['Data governance and GDPR compliance across data sources','Legacy warehouse APIs have strict rate limits','Senior leadership has high expectations around data quality and accuracy'],
+      findings: [
+        {type:'process+pain', text:'Weekly risk reporting — manual extraction and consolidation from three data warehouses, 3–4 day delay'},
+        {type:'key_issue', text:'Our risk reports are always out of date by the time they reach leadership. In a fast-moving market, 3-day-old risk data is a real liability.'}
+      ],
+      transcript: [
+        {step:0, q:'Welcome, Erik! Let\'s find your biggest AI opportunity.', a:'Our weekly risk reporting is built manually — three data warehouses, lots of cleaning, always delayed by 3–4 days. We have the data, but no automated layer to connect it all.'},
+        {step:1, q:'How many hours a week does your team spend on this?', a:'5–15 hrs/week — varies quite a bit'},
+        {step:2, q:'Could someone follow a written set of rules?', a:'Clear rules + all digital'},
+        {step:3, q:'What would success look like?', a:'Real-time risk reports, single data source of truth, 80% less time on data wrangling'},
+        {step:4, q:'What\'s your biggest concern?', a:'Data governance, GDPR, legacy warehouse API limits, and leadership expectations around data quality'},
+        {step:5, q:'One key issue?', a:'Our risk reports are always out of date. In a fast-moving market, 3-day-old risk data is a real liability.'}
+      ],
+      keyIssue: 'Our risk reports are always out of date by the time they reach leadership. In a fast-moving market, 3-day-old risk data is a real liability.',
+      industry: 'finance',
+      industryLabel: 'Finance / Insurance',
+      bench: {rep:70, rule:75, data:68, pain:75, vol:72}
+    },
+    {
+      id: 1744315200000,
+      date: '2026-04-10T11:32:05.000Z',
+      caseId: null,
+      isJoin: false,
+      reviewed: true,
+      respondent: { name:'Thomas Bergman', firstName:'Thomas', role:'Fleet Operations Manager', website:'https://www.dnv.com', company:'DNV', industry:'maritime', dept:'Fleet Operations' },
+      scores: { agenticScore:68, agentType:'Automation', dimensions:{ repetitiveness:72, ruleBased:75, dataAvailability:55, painLevel:70, volume:65 } },
+      roi: { annualValueGBP:53040, paybackMonths:4, hoursPerWeek:12 },
+      process: 'Tracking certificate expiry, inspection records and class renewal deadlines across a fleet of 40+ vessels is entirely manual. We use spreadsheets, emails and a legacy port management system that doesn\'t talk to each other. Someone has to cross-reference all three every week just to know which vessels need attention. We\'ve had near-misses with expired certificates that could have caused serious regulatory issues.',
+      goals: ['Automated certificate expiry alerts across the whole fleet','Single dashboard for inspection status and upcoming deadlines','Reduce time spent cross-referencing systems from half a day to minutes'],
+      constraints: ['Multiple flag-state regulations and IMO compliance requirements','Connectivity limitations on vessels at sea','Crew resistance to new digital workflows'],
+      findings: [
+        {type:'process+pain', text:'Fleet certificate tracking and inspection scheduling — manual cross-referencing across 3 disconnected systems for 40+ vessels'},
+        {type:'key_issue', text:'Keeping track of certificate expiry dates across the whole fleet. We\'ve had near-misses with expired certs that could have stopped vessels from trading.'}
+      ],
+      transcript: [
+        {step:0, q:'Welcome, Thomas! Let\'s find your biggest AI opportunity.', a:'Tracking certificate expiry, inspection records and class renewal deadlines across a fleet of 40+ vessels is entirely manual. We use spreadsheets, emails and a legacy port management system that don\'t talk to each other. We\'ve had near-misses with expired certificates.'},
+        {step:1, q:'How many hours a week does your team spend on this?', a:'5–15 hrs/week — same steps'},
+        {step:2, q:'Could someone follow a written set of rules to do this correctly? And is the data digital?', a:'Clear rules + mostly paper/manual'},
+        {step:3, q:'If an AI agent took this off your plate, what would success look like?', a:'Automated expiry alerts, a single dashboard for all fleet certificates and inspection deadlines, and cutting cross-referencing from half a day to a few minutes'},
+        {step:4, q:'What\'s your biggest concern or potential blocker?', a:'Multiple flag-state regulations, connectivity on vessels, and getting the crew to adopt new digital workflows'},
+        {step:5, q:'If there was one key issue that would improve your day to day…', a:'Keeping track of certificate expiry dates across the whole fleet. We\'ve had near-misses with expired certs that could have stopped vessels from trading.'}
+      ],
+      keyIssue: 'Keeping track of certificate expiry dates across the whole fleet. We\'ve had near-misses with expired certs that could have stopped vessels from trading.',
+      industry: 'maritime',
+      industryLabel: 'Maritime / Shipping',
+      bench: {rep:62, rule:58, data:55, pain:70, vol:65}
+    },
+    {
+      id: 1744142400000,
+      date: '2026-04-08T14:55:41.000Z',
+      reviewed: false,
+      respondent: { name:'Ingrid Solberg', firstName:'Ingrid', role:'Clinical Data Manager', website:'https://www.roche.com', company:'Roche Pharma', industry:'healthcare', dept:'Clinical Operations' },
+      scores: { agenticScore:63, agentType:'Intelligence', dimensions:{ repetitiveness:55, ruleBased:75, dataAvailability:62, painLevel:82, volume:45 } },
+      roi: { annualValueGBP:35360, paybackMonths:5, hoursPerWeek:8 },
+      process: 'Our clinical trial data collection still relies heavily on paper-based Case Report Forms. Trial coordinators manually transcribe data from paper CRFs into our electronic data capture system, then a separate team validates for completeness and GCP compliance. Adverse event reports that should take 24 hours to file sometimes take 3–4 days because of the manual backlog. This delays safety reporting and risks our regulatory standing.',
+      goals: ['Faster adverse event detection and filing — from days to hours','Reduce manual transcription errors in trial data','Real-time compliance checks instead of end-of-cycle audits'],
+      constraints: ['GDPR, HIPAA and Good Clinical Practice (GCP) requirements','Clinical validation and regulatory approval before deploying any AI in the trial process','Change management with clinical and medical staff who are sceptical of automation'],
+      findings: [
+        {type:'process+pain', text:'Manual transcription of paper CRFs to electronic data capture — delays adverse event reporting by 2–3 days'},
+        {type:'key_issue', text:'The lag between a clinical event happening and it being properly recorded in our system. In clinical trials, that lag creates regulatory and patient safety risk.'}
+      ],
+      transcript: [
+        {step:0, q:'Welcome, Ingrid! Let\'s find your biggest AI opportunity.', a:'Our clinical trial data collection still relies heavily on paper-based Case Report Forms. Coordinators manually transcribe data into our EDC system, then another team validates for GCP compliance. Adverse event reports that should take 24 hours sometimes take 3–4 days.'},
+        {step:1, q:'How many hours a week does your team spend on this?', a:'5–15 hrs/week — varies quite a bit'},
+        {step:2, q:'Could someone follow a written set of rules to do this correctly? And is the data digital?', a:'Clear rules + mostly paper/manual'},
+        {step:3, q:'If an AI agent took this off your team\'s plate, what would success look like?', a:'Faster adverse event detection and filing, fewer transcription errors, and real-time compliance checks rather than end-of-cycle audits'},
+        {step:4, q:'What\'s your biggest concern or potential blocker?', a:'GCP and GDPR requirements, clinical validation before deployment, and getting medical staff on board — they\'re sceptical of automation in trial processes'},
+        {step:5, q:'If there was one key issue that would improve your day to day…', a:'The lag between a clinical event happening and it being properly recorded in our system. In clinical trials, that lag creates regulatory and patient safety risk.'}
+      ],
+      keyIssue: 'The lag between a clinical event happening and it being properly recorded in our system. In clinical trials, that lag creates regulatory and patient safety risk.',
+      industry: 'healthcare',
+      industryLabel: 'Healthcare / Pharma',
+      bench: {rep:58, rule:72, data:60, pain:82, vol:55}
+    }
+  ];
+  const toAdd = allExamples.filter(ex => missing.includes(ex.id));
+  saveData([...existing, ...toAdd]);
+}
+
+function init(){
+  seedExampleData();
+  renderStats();
+  renderSidebar();
+  document.querySelectorAll('.ftab').forEach(t=>{
+    t.addEventListener('click',()=>{ activeFilter=t.dataset.filter; document.querySelectorAll('.ftab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); renderSidebar(); });
+  });
+  document.getElementById('search-input').addEventListener('input', e=>{ searchQ=e.target.value.toLowerCase(); renderSidebar(); });
+}
+
+function renderStats(){
+  const all=getData();
+  document.getElementById('stat-total').textContent=all.length;
+  document.getElementById('stat-week').textContent=all.filter(s=>isThisWeek(s.date)).length;
+}
+
+/* ══════════════════════
+   SIDEBAR
+══════════════════════ */
+let selectedCaseId = null;
+
+function renderSidebar(){
+  let subs=getData();
+  if(activeFilter==='new') subs=subs.filter(s=>!s.reviewed);
+  if(activeFilter==='reviewed') subs=subs.filter(s=>s.reviewed);
+  if(searchQ) subs=subs.filter(s=>{
+    const r=s.respondent||{};
+    return [r.name,r.company,r.role,s.industryLabel,s.process].join(' ').toLowerCase().includes(searchQ);
+  });
+  document.getElementById('list-count').textContent=subs.length;
+  const list=document.getElementById('sidebar-list');
+  if(!subs.length){ list.innerHTML=`<div class="sub-empty"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>No submissions found</div>`; return; }
+
+  // Group by caseId — cases with multiple responses get a group header
+  const allSubs = getData(); // full set for group counting
+  const caseCount={};
+  allSubs.forEach(s=>{ if(s.caseId){ caseCount[s.caseId]=(caseCount[s.caseId]||0)+1; } });
+
+  // Build ordered list: groups first (sorted by newest in group), then solos
+  const caseGroups={}, solo=[];
+  subs.forEach(s=>{
+    const count = s.caseId ? (caseCount[s.caseId]||1) : 1;
+    if(s.caseId && count > 1){
+      if(!caseGroups[s.caseId]) caseGroups[s.caseId]=[];
+      caseGroups[s.caseId].push(s);
+    } else { solo.push(s); }
+  });
+
+  function subCardHTML(s, inGroup=false){
+    const r=s.respondent||{}, ind=IND[s.industry||'other']||IND.other, ag=AGENTS[s.scores?.agentType||'Automation'];
+    const d=new Date(s.date);
+    const dateStr=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    const tc=(s.scores?.agentType||'Automation').toLowerCase();
+    return `<div class="sub-card${s.id===selectedId?' selected':''}${inGroup?' sub-in-group':''}" data-id="${s.id}">
+      <div class="sub-card-top"><div class="sub-name">${e(r.name||'Unknown')}</div><div class="sub-date">${dateStr}</div></div>
+      <div class="sub-company">${inGroup?e(r.role||'—'):e(r.company||r.website||'—')+(r.role?' · '+e(r.role):'')}</div>
+      <div class="sub-badges">
+        ${!inGroup?`<span class="badge industry">${(ind||IND.other).label}</span>`:''}
+        <span class="badge agent-${tc}">${ag.emoji} ${s.scores?.agentType||'—'}</span>
+        <span class="badge score">${s.scores?.agenticScore||0}%</span>
+        ${s.reviewed?'<span class="badge reviewed">✓</span>':'<span class="badge new-badge">New</span>'}
+      </div>
+    </div>`;
+  }
+
+  let html='';
+  // Render case groups
+  Object.entries(caseGroups).forEach(([cid, groupSubs])=>{
+    const firstSub = groupSubs[0];
+    const company = (firstSub.respondent?.company||firstSub.respondent?.website||'Group').replace(/^https?:\/\//i,'').replace(/\/.*/,'');
+    const avgScore = Math.round(groupSubs.reduce((a,s)=>a+(s.scores?.agenticScore||0),0)/groupSubs.length);
+    const isSelected = selectedCaseId===cid;
+    html+=`<div class="case-group-header${isSelected?' selected':''}" data-caseid="${e(cid)}">
+      <div class="case-group-top">
+        <div class="case-group-icon">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        <div class="case-group-info">
+          <div class="case-group-name">${e(company)}</div>
+          <div class="case-group-meta">${groupSubs.length} responses · ${avgScore}% avg</div>
+        </div>
+        <div class="case-group-badge">Team</div>
+      </div>
+      <div class="case-group-code">Case ${e(cid)}</div>
+    </div>`;
+    groupSubs.forEach(s=>{ html+=subCardHTML(s, true); });
+  });
+  // Render solo submissions
+  solo.forEach(s=>{ html+=subCardHTML(s, false); });
+  list.innerHTML=html;
+
+  list.querySelectorAll('.sub-card').forEach(card=>{
+    card.addEventListener('click',()=>{
+      selectedId=Number(card.dataset.id); selectedCaseId=null;
+      renderSidebar(); renderDetail(getData().find(s=>s.id===selectedId));
+    });
+  });
+  list.querySelectorAll('.case-group-header').forEach(header=>{
+    header.addEventListener('click',()=>{
+      const cid=header.dataset.caseid;
+      selectedCaseId=cid; selectedId=null;
+      renderSidebar();
+      const groupSubs=getData().filter(s=>s.caseId===cid);
+      renderCaseAggregate(groupSubs);
+    });
+  });
+}
+
+/* ══════════════════════
+   DETAIL
+══════════════════════ */
+let activeTab='overview';
+
+function renderDetail(sub){
+  if(!sub) return;
+  const placeholder=document.getElementById('main-placeholder');
+  const detail=document.getElementById('detail-view');
+  placeholder.style.display='none'; detail.style.display='flex';
+  const r=sub.respondent||{}, sc=sub.scores||{}, dim=sc.dimensions||{};
+  const ind=IND[sub.industry||'other'], ag=AGENTS[sc.agentType||'Automation'];
+  const tc=(sc.agentType||'Automation').toLowerCase();
+  const bench=sub.bench||ind.bench;
+  const roi=sub.roi||{};
+  const d=new Date(sub.date);
+  const dateStr=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+  detail.innerHTML=`
+    <div class="detail-header">
+      <div class="detail-header-top">
+        <div>
+          <div class="detail-name">${e(r.name||'Unknown')}</div>
+          <div class="detail-meta">
+            ${r.role?e(r.role)+' · ':''}${r.company?e(r.company)+' · ':''}
+            ${r.website?`<a href="${e(r.website)}" target="_blank">${e(r.website)}</a> · `:''}
+            ${dateStr}
+          </div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn btn-success" onclick="markReviewed(${sub.id})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            ${sub.reviewed?'Reviewed':'Mark reviewed'}
+          </button>
+          <button class="btn btn-danger" onclick="confirmDelete(${sub.id})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+            Delete
+          </button>
+        </div>
+      </div>
+      <div class="detail-tabs">
+        <button class="dtab${activeTab==='overview'?' active':''}" data-tab="overview">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Overview
+        </button>
+        <button class="dtab${activeTab==='answers'?' active':''}" data-tab="answers">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Answers
+        </button>
+        <button class="dtab${activeTab==='email'?' active':''}" data-tab="email">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Email Draft
+        </button>
+      </div>
+    </div>
+    <div class="tab-panels">
+      <div class="tab-panel${activeTab==='overview'?' active':''}" id="tp-overview">
+        ${buildOverview(sub,r,sc,dim,ind,ag,tc,bench,roi)}
+      </div>
+      <div class="tab-panel${activeTab==='answers'?' active':''}" id="tp-answers">
+        ${buildAnswers(sub)}
+      </div>
+      <div class="tab-panel${activeTab==='email'?' active':''}" id="tp-email">
+        ${buildEmailTab(sub,r,sc,dim,ind,ag,roi,bench)}
+      </div>
+    </div>
+  `;
+  detail.querySelectorAll('.dtab').forEach(t=>{
+    t.addEventListener('click',()=>{ activeTab=t.dataset.tab; renderDetail(getData().find(s=>s.id===sub.id)); });
+  });
+  // animate bars after render
+  requestAnimationFrame(()=>{
+    detail.querySelectorAll('.bm-fill[data-w]').forEach(el=>{ setTimeout(()=>{ el.style.width=el.dataset.w+'%'; },50); });
+  });
+}
+
+/* ── CASE AGGREGATE VIEW ── */
+function renderCaseAggregate(subs){
+  if(!subs.length) return;
+  const placeholder=document.getElementById('main-placeholder');
+  const detail=document.getElementById('detail-view');
+  placeholder.style.display='none'; detail.style.display='flex';
+
+  const first=subs[0], r0=first.respondent||{};
+  const company = r0.company||r0.website||'Team';
+  const ind = IND[first.industry||'other']||IND.other;
+
+  // Aggregate scores
+  const avg=(key)=>Math.round(subs.reduce((a,s)=>{
+    const sc=s.scores||{}, dim=sc.dimensions||{};
+    const v={agenticScore:sc.agenticScore,repetitiveness:dim.repetitiveness,ruleBased:dim.ruleBased,dataAvailability:dim.dataAvailability,painLevel:dim.painLevel,volume:dim.volume}[key]||0;
+    return a+v;
+  },0)/subs.length);
+
+  const avgScore=avg('agenticScore');
+  const avgROI=Math.round(subs.reduce((a,s)=>a+(s.roi?.annualValueGBP||0),0)/subs.length);
+
+  // Agent type distribution
+  const typeCounts={};
+  subs.forEach(s=>{ const t=s.scores?.agentType||'Automation'; typeCounts[t]=(typeCounts[t]||0)+1; });
+  const topType=Object.entries(typeCounts).sort((a,b)=>b[1]-a[1])[0][0];
+  const ag=AGENTS[topType];
+
+  // Collect key issues & goals
+  const keyIssues=subs.map(s=>s.keyIssue||(s.findings||[]).find(f=>f.type==='key_issue')?.text||'').filter(Boolean);
+  const allGoals=[...new Set(subs.flatMap(s=>s.goals||[]))].slice(0,6);
+  const allConstraints=[...new Set(subs.flatMap(s=>s.constraints||[]))].slice(0,6);
+
+  const circumference=2*Math.PI*42;
+  const dashOffset=circumference*(1-avgScore/100);
+  const dims=[
+    {name:'Repetitiveness',val:avg('repetitiveness'),b:ind.bench.rep},
+    {name:'Rule-based',val:avg('ruleBased'),b:ind.bench.rule},
+    {name:'Data available',val:avg('dataAvailability'),b:ind.bench.data},
+    {name:'Pain level',val:avg('painLevel'),b:ind.bench.pain},
+    {name:'Volume',val:avg('volume'),b:ind.bench.vol}
+  ];
+
+  detail.innerHTML=`
+    <div class="detail-header">
+      <div class="detail-header-top">
+        <div>
+          <div class="detail-name">${e(company)} — Team Picture</div>
+          <div class="detail-meta">${subs.length} perspectives · ${e(ind.label)} · Case ${e(first.caseId||'—')}</div>
+        </div>
+        <div class="detail-actions">
+          <span style="font-size:12px;color:var(--muted);padding:6px 12px;background:var(--surface2);border-radius:8px;font-weight:600">${subs.length} respondents</span>
+        </div>
+      </div>
+      <!-- Respondent chips -->
+      <div style="display:flex;flex-wrap:wrap;gap:8px;padding:0 0 16px">
+        ${subs.map(s=>`<div style="display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 12px">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--accent-g);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;flex-shrink:0">${e((s.respondent?.firstName||s.respondent?.name||'?')[0].toUpperCase())}</div>
+          <div><div style="font-size:12px;font-weight:700;color:var(--text)">${e(s.respondent?.name||'Unknown')}</div><div style="font-size:11px;color:var(--muted)">${e(s.respondent?.role||s.respondent?.dept||'—')}</div></div>
+        </div>`).join('')}
+      </div>
+      <!-- Team value note -->
+      <div style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:var(--muted);line-height:1.6;border-left:3px solid var(--accent)">
+        <strong style="color:var(--text)">Why multi-perspective analysis matters.</strong> Different roles experience different bottlenecks. Combining ${subs.length} viewpoints from across ${e(company)} reduces individual bias and surfaces the workflows that matter most to the whole organisation — giving a more reliable foundation for agent prioritisation.
+      </div>
+    </div>
+    <div class="tab-panels"><div class="tab-panel active" style="display:block">
+      <div class="ov-grid">
+        <div class="score-circle-wrap">
+          <div class="score-donut">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#E2E4FF" stroke-width="8"/>
+              <circle cx="50" cy="50" r="42" fill="none" stroke="url(#dg2)" stroke-width="8" stroke-linecap="round"
+                stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}"/>
+              <defs><linearGradient id="dg2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3730A3"/><stop offset="100%" stop-color="#6366F1"/></linearGradient></defs>
+            </svg>
+            <div class="score-donut-num"><div class="score-donut-val">${avgScore}%</div><div class="score-donut-lbl">Team avg</div></div>
+          </div>
+          <div class="score-agent-name">${ag.emoji} ${topType}</div>
+          <div class="score-agent-tagline">Top recommendation (${typeCounts[topType]} of ${subs.length})</div>
+          ${Object.entries(typeCounts).length>1?`<div style="margin-top:10px;width:100%">${Object.entries(typeCounts).map(([t,n])=>`<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px"><span>${AGENTS[t]?.emoji} ${t}</span><span style="font-weight:700">${n}/${subs.length}</span></div>`).join('')}</div>`:''}
+        </div>
+        <div class="ov-right">
+          <div class="metrics-row">
+            <div class="metric-card"><div class="metric-val">~£${Math.round(avgROI/1000)}k</div><div class="metric-lbl">Avg value / yr</div></div>
+            <div class="metric-card"><div class="metric-val">${subs.length}</div><div class="metric-lbl">Perspectives</div></div>
+            <div class="metric-card"><div class="metric-val">${Math.round(subs.reduce((a,s)=>a+(s.roi?.hoursPerWeek||0),0))}h</div><div class="metric-lbl">Combined hrs/wk</div></div>
+          </div>
+          <div class="section-card">
+            <div class="section-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Team scores vs ${ind.label} benchmark
+            </div>
+            ${dims.map(d=>`<div class="bm-row">
+              <div class="bm-label">${d.name}</div>
+              <div class="bm-bars">
+                <div class="bm-track"><div class="bm-fill score-bar" data-w="${d.val}" style="width:0%"></div></div>
+                <div class="bm-track"><div class="bm-fill bench-bar" data-w="${d.b}" style="width:0%"></div></div>
+              </div>
+              <div class="bm-pct">${d.val}%</div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+      ${keyIssues.length?`<div class="section-card" style="margin-bottom:14px">
+        <div class="section-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Key issues raised across the team
+        </div>
+        ${keyIssues.map((issue,i)=>`<div style="padding:10px 12px;background:var(--surface2);border-radius:8px;margin-bottom:8px;border-left:3px solid var(--amber)">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px">${e(subs[i]?.respondent?.name||'Respondent '+(i+1))} · ${e(subs[i]?.respondent?.role||'—')}</div>
+          <div style="font-size:13px;color:var(--text);line-height:1.55;font-style:italic">"${e(issue)}"</div>
+        </div>`).join('')}
+      </div>`:''}
+      <div class="agent-card">
+        <div class="agent-card-accent" style="background:${ag.accentColor}"></div>
+        <div class="agent-card-body">
+          <div class="agent-card-top">
+            <div class="agent-name-block">
+              <div class="agent-name">Team Recommendation: ${generateAgentName({process:subs.map(s=>s.process||'').join(' ')}, topType)}</div>
+              <div class="agent-process-ref">Based on ${subs.length} combined perspectives from ${e(company)}</div>
+              <span class="agent-type-badge ${ag.badgeClass}">${ag.emoji} ${topType} Agent</span>
+            </div>
+            <div class="agent-confidence">
+              <div style="font-size:26px;font-weight:900;color:var(--text);line-height:1">${avgScore}%</div>
+              <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Team avg</div>
+            </div>
+          </div>
+          <div class="agent-what">${ag.what}</div>
+          <div class="agent-rationale">${ag.rationale}</div>
+          <div class="agent-caps">${ag.caps.map(c=>`<span class="agent-cap">${c}</span>`).join('')}</div>
+          <div class="agent-phases">${ag.phases.map(p=>`<div class="agent-phase"><div class="agent-phase-num">${p.num}</div><div class="agent-phase-title">${p.title}</div><div class="agent-phase-desc">${p.desc}</div></div>`).join('')}</div>
+        </div>
+      </div>
+      ${allGoals.length||allConstraints.length?`<div class="section-card">
+        <div class="section-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Combined goals &amp; concerns
+        </div>
+        ${allGoals.length?`<div style="margin-bottom:10px"><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Goals</div><div class="chips">${allGoals.map(g=>`<span class="chip chip-brand">${e(g)}</span>`).join('')}</div></div>`:''}
+        ${allConstraints.length?`<div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Concerns</div><div class="chips">${allConstraints.map(c=>`<span class="chip chip-rose">${e(c)}</span>`).join('')}</div></div>`:''}
+      </div>`:''}
+      <div class="context-box">${ind.context}</div>
+    </div></div>
+  `;
+  // animate bars
+  requestAnimationFrame(()=>{
+    detail.querySelectorAll('.score-bar').forEach(b=>{ b.style.transition='width .6s ease'; b.style.width=b.dataset.w+'%'; });
+    detail.querySelectorAll('.bench-bar').forEach(b=>{ b.style.transition='width .6s ease .1s'; b.style.width=b.dataset.w+'%'; });
+  });
+}
+
+/* ── GENERATE AGENT NAME ── */
+function generateAgentName(sub, agentType){
+  const text = [
+    sub.process||'', sub.systems||'',
+    ...(sub.transcript||[]).map(qa=>qa.a||'')
+  ].join(' ').toLowerCase();
+  const cats = [
+    {keys:['compliance','regulation','audit','certif','license','permit'],label:'Compliance'},
+    {keys:['document','report','filing','form','contract','agreement'],label:'Document'},
+    {keys:['onboard','onboarding','register','enrol','enroll'],label:'Onboarding'},
+    {keys:['invoice','billing','payment','accounts','payable','receivable'],label:'Invoice'},
+    {keys:['risk','assess','score','rating','underwrite'],label:'Risk Assessment'},
+    {keys:['customer','client','support','service','ticket','case'],label:'Customer Service'},
+    {keys:['data','extract','transform','pipeline','ingestion'],label:'Data Processing'},
+    {keys:['schedul','calendar','booking','appointment','roster'],label:'Scheduling'},
+    {keys:['monitor','alert','watch','track','surveillance'],label:'Monitoring'},
+    {keys:['claim','claims','incident','reimburse'],label:'Claims'},
+    {keys:['hiring','recruit','employee','payroll','personnel'],label:'HR'},
+    {keys:['supply','logistics','inventory','warehouse','shipment'],label:'Logistics'},
+  ];
+  for(const cat of cats){
+    if(cat.keys.some(k=>text.includes(k))) return `${cat.label} ${agentType} Agent`;
+  }
+  return `${agentType} Agent`;
+}
+
+/* ── OVERVIEW ── */
+function buildOverview(sub,r,sc,dim,ind,ag,tc,bench,roi){
+  const pct=sc.agenticScore||0;
+  const circumference=2*Math.PI*42;
+  const dashOffset=circumference*(1-pct/100);
+  const dims=[
+    {name:'Repetitiveness',val:dim.repetitiveness||0,b:bench.rep},
+    {name:'Rule-based',val:dim.ruleBased||0,b:bench.rule},
+    {name:'Data available',val:dim.dataAvailability||0,b:bench.data},
+    {name:'Pain level',val:dim.painLevel||0,b:bench.pain},
+    {name:'Volume',val:dim.volume||0,b:bench.vol}
+  ];
+  const keyIssue=sub.keyIssue||(sub.findings||[]).find(f=>f.type==='key_issue')?.text||'';
+  return `
+    <div class="ov-grid">
+      <div class="score-circle-wrap">
+        <div class="score-donut">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#E2E4FF" stroke-width="8"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="url(#dg)" stroke-width="8" stroke-linecap="round"
+              stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}"/>
+            <defs><linearGradient id="dg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3730A3"/><stop offset="100%" stop-color="#6366F1"/></linearGradient></defs>
+          </svg>
+          <div class="score-donut-num"><div class="score-donut-val">${pct}%</div><div class="score-donut-lbl">Agentic</div></div>
+        </div>
+        <div class="score-agent-name">${ag.emoji} ${sc.agentType||'—'}</div>
+        <div class="score-agent-tagline">${ag.tagline}</div>
+      </div>
+      <div class="ov-right">
+        <div class="metrics-row">
+          <div class="metric-card"><div class="metric-val">~£${(roi.annualValueGBP||0)/1000}k</div><div class="metric-lbl">Value / year</div></div>
+          <div class="metric-card"><div class="metric-val">${roi.paybackMonths||'—'}m</div><div class="metric-lbl">Payback</div></div>
+          <div class="metric-card"><div class="metric-val">${roi.hoursPerWeek||0}h</div><div class="metric-lbl">Hours / week</div></div>
+        </div>
+        <div class="section-card">
+          <div class="section-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Scores vs ${ind.label} benchmark
+          </div>
+          <div class="bm-legend">
+            <div class="bm-legend-item"><div class="bm-legend-dot" style="background:linear-gradient(135deg,#3730A3,#6366F1)"></div>Your score</div>
+            <div class="bm-legend-item"><div class="bm-legend-dot" style="background:rgba(37,37,83,0.18)"></div>Industry avg</div>
+          </div>
+          ${dims.map(d=>`
+            <div class="bm-row">
+              <div class="bm-label">${d.name}</div>
+              <div class="bm-bars">
+                <div class="bm-track"><div class="bm-fill score-bar" data-w="${d.val}" style="width:0%"></div></div>
+                <div class="bm-track"><div class="bm-fill bench-bar" data-w="${d.b}" style="width:0%"></div></div>
+              </div>
+              <div class="bm-pct">${d.val}%</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    ${keyIssue?`
+    <div class="key-issue-box" style="margin-bottom:14px">
+      <div class="key-issue-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div>
+        <div class="key-issue-label">Key issue identified</div>
+        <div class="key-issue-text">"${e(keyIssue)}"</div>
+      </div>
+    </div>`:''}
+    <div class="agent-card">
+      <div class="agent-card-accent" style="background:${ag.accentColor}"></div>
+      <div class="agent-card-body">
+        <div class="agent-card-top">
+          <div class="agent-name-block">
+            <div class="agent-name">${generateAgentName(sub, sc.agentType||'Automation')}</div>
+            <div class="agent-process-ref">Recommended for your process</div>
+            <span class="agent-type-badge ${ag.badgeClass}">${ag.emoji} ${sc.agentType||'—'} Agent</span>
+          </div>
+          <div class="agent-confidence">
+            <div style="font-size:26px;font-weight:900;color:var(--text);line-height:1">${pct}%</div>
+            <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Fit score</div>
+          </div>
+        </div>
+        <div class="agent-what">${ag.what}</div>
+        <div class="agent-rationale">${ag.rationale}</div>
+        <div class="agent-caps">${ag.caps.map(c=>`<span class="agent-cap">${c}</span>`).join('')}</div>
+        <div class="agent-phases">${ag.phases.map(p=>`<div class="agent-phase"><div class="agent-phase-num">${p.num}</div><div class="agent-phase-title">${p.title}</div><div class="agent-phase-desc">${p.desc}</div></div>`).join('')}</div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Goals &amp; constraints
+      </div>
+      ${(sub.goals||[]).length?`<div style="margin-bottom:10px"><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Goals</div><div class="chips">${(sub.goals||[]).map(g=>`<span class="chip chip-brand">${e(g)}</span>`).join('')}</div></div>`:''}
+      ${(sub.constraints||[]).length?`<div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Concerns</div><div class="chips">${(sub.constraints||[]).map(c=>`<span class="chip chip-rose">${e(c)}</span>`).join('')}</div></div>`:''}
+    </div>
+    <div class="context-box">${ind.context}</div>
+  `;
+}
+
+/* ── ANSWERS ── */
+function buildAnswers(sub){
+  const t=sub.transcript||[];
+  if(!t.length) return '<div style="padding:20px;color:var(--muted);font-size:14px">No transcript recorded.</div>';
+  return t.map((qa,i)=>`
+    <div class="qa-card">
+      <div class="qa-q">
+        <div class="qa-q-num">${i+1}</div>
+        ${e((qa.q||'').replace(/<[^>]+>/g,'').replace(/\*\*(.*?)\*\*/g,'$1').substring(0,120))}${qa.q&&qa.q.length>120?'…':''}
+      </div>
+      <div class="qa-a">${e(qa.a||'—')}</div>
+    </div>`).join('');
+}
+
+/* ── EMAIL TAB ── */
+function buildEmailTab(sub,r,sc,dim,ind,ag,roi,bench){
+  const firstName=(r.name||'there').split(' ')[0];
+  const subject=`Your Aigency AI Opportunity Report — ${r.company||r.website||'Your Organisation'}`;
+  const toEmail=r.website?r.website.replace(/^https?:\/\//i,'').replace(/\/.*/,''):'';
+  return `
+    <div class="email-pane">
+      <div class="email-fields">
+        <div class="email-field"><span class="email-field-lbl">To:</span><input id="em-to" type="text" value="${e(toEmail)}" placeholder="recipient@company.com"></div>
+        <div class="email-field"><span class="email-field-lbl">Subject:</span><input id="em-sub" type="text" value="${e(subject)}"></div>
+      </div>
+      <div class="email-toolbar">
+        <span class="email-toolbar-label">Edit directly below — then copy or mark as reviewed when ready to send</span>
+        <button class="btn btn-secondary" onclick="regenEmail(${sub.id})">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+          Regenerate
+        </button>
+        <button class="btn btn-secondary" onclick="copyEmail()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy as text
+        </button>
+        <button class="btn btn-success" onclick="markReviewed(${sub.id})">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          Mark sent
+        </button>
+      </div>
+      <div class="email-body">
+        <div class="email-editor">
+          <div class="email-editor-head">
+            <div class="email-editor-head-name">Aigency AI Opportunity Report</div>
+            <div class="email-editor-head-sub">${e(r.name||'—')} · ${ind.label} · ${new Date(sub.date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div>
+          </div>
+          <div class="email-content" id="email-editor" contenteditable="true">${generateEmail(sub,r,sc,dim,ind,ag,roi,bench)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function generateEmail(sub,r,sc,dim,ind,ag,roi,bench){
+  const fn=(r.name||'there').split(' ')[0];
+  const processShort=(sub.process||'your process').substring(0,80);
+  const keyIssue=sub.keyIssue||(sub.findings||[]).find(f=>f.type==='key_issue')?.text||'';
+  const goals=(sub.goals||[]).join(', ') || 'saving time and reducing manual overhead';
+  const constraints=sub.constraints||[];
+  const d=new Date(sub.date);
+  const dateStr=d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  return `<p>Hi ${e(fn)},</p>
+<p>Thank you for taking the time to complete the Aigency AI Opportunity Diagnostic. We've reviewed your responses and prepared this initial overview for ${e(r.company||'your organisation')} in the ${e(ind.label)} sector.</p>
+<p>Based on what you shared, there is a clear opportunity to deploy AI agents that address the bottlenecks you described. Here is our initial read.</p>
+
+<h2>What you shared with us</h2>
+<div class="highlight">
+<strong>Process in focus:</strong> ${e(processShort)}${(sub.process||'').length>80?'…':''}<br>
+<strong>Time invested:</strong> ~${roi.hoursPerWeek||0} hours per week<br>
+<strong>Agentic readiness:</strong> ${sc.agenticScore||0}% (${e(ind.label)} average: ~62%)
+</div>
+${keyIssue?`<div class="key-callout"><strong>You also highlighted:</strong> "${e(keyIssue)}"<br>This is exactly the kind of friction AI agents are designed to eliminate.</div>`:''}
+
+<h2>${ag.emoji} Our recommendation: ${e(sc.agentType||'—')} Agent</h2>
+<p>${ag.rationale}</p>
+<p>Typical applications in ${e(ind.label)} include:</p>
+<ul>${(ag.caps||ag.examples||[]).map(ex=>`<li>${e(ex)}</li>`).join('')}</ul>
+
+<h2>Indicative value</h2>
+<div class="metric-line">
+  <div class="metric-cell"><div class="m-val">~£${(roi.annualValueGBP||0)/1000}k</div><div class="m-lbl">Annual value</div></div>
+  <div class="metric-cell"><div class="m-val">${roi.paybackMonths||'—'}m</div><div class="m-lbl">Payback period</div></div>
+  <div class="metric-cell"><div class="m-val">${roi.hoursPerWeek||0} hrs</div><div class="m-lbl">Reclaimed weekly</div></div>
+</div>
+<p><em>These figures are indicative, based on your inputs and ${e(ind.label)} sector benchmarks. A full scoped proposal will refine these numbers.</em></p>
+
+<h2>Benchmarking your organisation</h2>
+<p>${e(r.company||'Your organisation')} scores ${sc.agenticScore||0}% on our agentic readiness index, with ${dim.repetitiveness>=bench.rep?'above':'below'}-average process repetitiveness (${dim.repetitiveness||0}% vs ${bench.rep}% benchmark) and ${dim.dataAvailability>=bench.data?'strong':'developing'} data availability (${dim.dataAvailability||0}% vs ${bench.data}% benchmark). ${ind.context}</p>
+
+${goals?`<h2>What success looks like for you</h2><p>You've described your goals as: <strong>${e(goals)}</strong>. These outcomes will be the primary success criteria in our delivery proposal.</p>`:''}
+
+${constraints.length?`<h2>Addressing your concerns</h2><p>You flagged the following potential blockers — all of which we've encountered and navigated before:</p><ul>${constraints.map(c=>`<li>${e(c)}</li>`).join('')}</ul>`:''}
+
+<h2>Proposed delivery path</h2>
+<p><strong>Phase 1 — Discovery &amp; pilot (0–3 months)</strong><br>Detailed process audit, agent scope agreement, data readiness check, and a focused pilot on your highest-impact sub-process.</p>
+<p><strong>Phase 2 — Core agent build (3–6 months)</strong><br>Agent deployment into your environment, system integrations, human-oversight workflows, and initial ROI measurement.</p>
+<p><strong>Phase 3 — Scale &amp; optimise (6–12 months)</strong><br>Capability expansion, adjacent process identification, and quarterly performance reporting against agreed benchmarks.</p>
+
+<h2>Next steps</h2>
+<p>We'd love to walk you through this in detail. We suggest a 30-minute call to review the findings together and explore how an agent could work within your specific setup.</p>
+<p>Book directly at <a href="https://aigency.global/book">aigency.global/book</a> or simply reply to this email — we look forward to speaking with you.</p>
+
+<div class="sign-off">Warm regards,<br><strong>The Aigency Team</strong><br><a href="https://aigency.global">aigency.global</a></div>
+<div class="email-footer">This report was generated on ${dateStr} based on your diagnostic session responses. Benchmarks are sourced from Aigency's ${e(ind.label)} sector dataset.</div>`;
+}
+
+/* ══════════════════════
+   ACTIONS
+══════════════════════ */
+function markReviewed(id){
+  const sub=getData().find(s=>s.id===id); if(!sub) return;
+  updateSub(id,{reviewed:!sub.reviewed});
+  renderStats(); renderSidebar();
+  renderDetail(getData().find(s=>s.id===id));
+  showToast(sub.reviewed?'Marked as unreviewed':'Marked as reviewed ✓');
+}
+
+function confirmDelete(id){
+  if(!confirm('Delete this submission? This cannot be undone.')) return;
+  deleteSub(id); selectedId=null;
+  renderStats(); renderSidebar();
+  document.getElementById('main-placeholder').style.display='flex';
+  document.getElementById('detail-view').style.display='none';
+}
+
+function regenEmail(id){
+  const sub=getData().find(s=>s.id===id); if(!sub) return;
+  const r=sub.respondent||{}, sc=sub.scores||{}, dim=sc.dimensions||{};
+  const ind=IND[sub.industry||'other'], ag=AGENTS[sc.agentType||'Automation'];
+  const bench=sub.bench||ind.bench, roi=sub.roi||{};
+  const ed=document.getElementById('email-editor');
+  if(ed) ed.innerHTML=generateEmail(sub,r,sc,dim,ind,ag,roi,bench);
+  showToast('Email regenerated');
+}
+
+function copyEmail(){
+  const ed=document.getElementById('email-editor');
+  if(!ed) return;
+  const sub=document.getElementById('em-sub')?.value||'';
+  const to=document.getElementById('em-to')?.value||'';
+  const body=`To: ${to}\nSubject: ${sub}\n\n${ed.innerText}`;
+  navigator.clipboard.writeText(body).then(()=>showToast('Copied to clipboard ✓')).catch(()=>{
+    const r=document.createRange(); r.selectNode(ed);
+    window.getSelection().removeAllRanges(); window.getSelection().addRange(r);
+    document.execCommand('copy'); window.getSelection().removeAllRanges();
+    showToast('Copied ✓');
+  });
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ══════════════════════
+   UTILS
+══════════════════════ */
+function e(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body>
+</html>

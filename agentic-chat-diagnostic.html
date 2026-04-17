@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Aigency Diagnostic</title>
+<style>
+:root {
+  --brand:#252553; --brand-mid:#2e2e6b; --brand-lite:rgba(37,37,83,0.10);
+  --accent:#4F46E5; --accent-g:linear-gradient(135deg,#3730A3,#6366F1);
+  --bg:#F4F5FF; --surface:#FFFFFF; --surface2:#ECEEFF; --surface3:#E2E4FF;
+  --border:rgba(37,37,83,0.12); --border2:rgba(37,37,83,0.22);
+  --green:#16A34A; --green-d:rgba(22,163,74,0.10);
+  --amber:#D97706; --amber-d:rgba(217,119,6,0.10);
+  --rose:#E11D48; --rose-d:rgba(225,29,72,0.10);
+  --text:#1a1a3a; --muted:rgba(26,26,58,0.55); --faint:rgba(26,26,58,0.22);
+  --bubble-bot:#FFFFFF; --bubble-user:linear-gradient(135deg,#252553,#3730A3);
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--text);height:100%;display:flex;flex-direction:column;overflow:hidden;line-height:1.5}
+
+/* ── SHARED BUTTON ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:all .18s}
+.btn-brand{background:var(--brand);color:#fff}
+.btn-brand:hover{background:var(--brand-mid)}
+.btn-outline{background:transparent;color:var(--brand);border:1.5px solid var(--border2)}
+.btn-outline:hover{background:var(--brand-lite)}
+.btn-sm{padding:7px 13px;font-size:13px}
+.btn-lg{padding:13px 22px;font-size:16px;font-weight:700}
+
+/* ══════════════════════════════
+   REGISTRATION
+══════════════════════════════ */
+#reg-screen{position:fixed;inset:0;z-index:100;background:var(--brand);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;padding-top:calc(32px + env(safe-area-inset-top));padding-bottom:calc(32px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.reg-logo{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;margin-bottom:20px;flex-shrink:0;overflow:hidden}
+.reg-logo svg{width:80px;height:80px}
+.reg-hed{font-size:24px;font-weight:800;color:#fff;text-align:center;margin-bottom:6px}
+.reg-sub{font-size:14px;color:rgba(255,255,255,0.60);text-align:center;margin-bottom:32px;max-width:320px}
+.reg-card{background:#fff;border-radius:20px;padding:28px 24px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,0.25)}
+.reg-card-title{font-size:16px;font-weight:700;color:var(--brand);margin-bottom:20px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid var(--border2);border-radius:10px;font-size:16px;font-family:inherit;color:var(--text);background:var(--bg);outline:none;transition:border .18s;-webkit-appearance:none;appearance:none}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23252553' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reg-btn{width:100%;padding:14px;border:none;border-radius:12px;background:var(--brand);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px;transition:background .18s,transform .12s;display:flex;align-items:center;justify-content:center;gap:8px}
+.reg-btn:hover{background:var(--brand-mid)}
+.reg-btn:active{transform:scale(0.97)}
+.reg-btn svg{width:18px;height:18px}
+.reg-err{font-size:12px;color:var(--rose);margin-top:10px;text-align:center;min-height:16px}
+.reg-legal{font-size:11px;color:rgba(255,255,255,0.40);text-align:center;margin-top:16px;max-width:340px}
+.reg-legal a{color:rgba(255,255,255,0.55);text-decoration:underline}
+
+/* ══════════════════════════════
+   CHAT SCREEN
+══════════════════════════════ */
+#chat-screen{display:none;flex-direction:column;height:100%}
+#chat-screen.active{display:flex;animation:slideUp .35s ease}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.header{flex-shrink:0;padding:12px 18px;padding-top:calc(12px + env(safe-area-inset-top));background:var(--brand);border-bottom:1px solid rgba(255,255,255,0.10);display:flex;align-items:center;gap:12px}
+.header-avatar{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.15);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.header-avatar svg{width:40px;height:40px}
+.header-info{flex:1;min-width:0}
+.header-name{font-size:15px;font-weight:700;color:#fff}
+.header-sub{font-size:12px;color:rgba(255,255,255,0.60);margin-top:1px}
+.header-badge{font-size:11px;font-weight:600;padding:3px 9px;background:rgba(255,255,255,0.15);color:#fff;border-radius:20px;border:1px solid rgba(255,255,255,0.20);white-space:nowrap}
+.messages{flex:1;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.messages::-webkit-scrollbar{width:4px}
+.messages::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.msg-row{display:flex;align-items:flex-end;gap:10px;max-width:100%}
+.msg-row.user{flex-direction:row-reverse}
+.msg-avatar{width:32px;height:32px;border-radius:50%;background:var(--brand);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(37,37,83,0.25)}
+.msg-avatar svg{width:32px;height:32px}
+.bubble{max-width:min(74%,480px);padding:12px 16px;border-radius:var(--r);font-size:15px;line-height:1.55}
+.bubble .hint{color:rgba(26,26,58,0.70);font-size:13.5px;font-style:normal}
+.msg-row.bot .bubble{background:var(--bubble-bot);color:var(--text);border-bottom-left-radius:4px;box-shadow:0 2px 12px rgba(37,37,83,0.10);border:1px solid var(--border)}
+.msg-row.user .bubble{background:var(--bubble-user);color:#fff;border-bottom-right-radius:4px;box-shadow:0 2px 12px rgba(37,37,83,0.30)}
+.typing{display:flex;gap:5px;padding:4px 2px;align-items:center}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.quick-wrap{flex-shrink:0;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--border);background:var(--surface)}
+.qr{padding:8px 16px;border-radius:20px;border:1.5px solid var(--border2);background:var(--surface);color:var(--brand);font-size:14px;font-weight:500;cursor:pointer;transition:all .18s;user-select:none}
+.qr:hover,.qr:active{background:var(--brand-lite);border-color:var(--brand)}
+.input-bar{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border)}
+.input-bar textarea{flex:1;resize:none;border:1.5px solid var(--border2);border-radius:22px;padding:10px 16px;font-size:16px;font-family:inherit;background:var(--bg);color:var(--text);outline:none;max-height:120px;overflow-y:auto;line-height:1.4;transition:border .18s}
+.input-bar textarea::placeholder{color:var(--muted)}
+.input-bar textarea:focus{border-color:var(--accent)}
+.send-btn{width:44px;height:44px;border-radius:50%;border:none;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .18s,transform .12s;box-shadow:0 2px 10px rgba(37,37,83,0.35)}
+.send-btn:hover{background:var(--brand-mid)}
+.send-btn:active{transform:scale(0.92)}
+.send-btn svg{width:20px;height:20px}
+/* thank-you card */
+.ty-card{background:var(--brand);border-radius:16px;padding:22px 20px;color:#fff;margin:4px 0}
+.ty-card p{font-size:15px;line-height:1.65;opacity:.92}
+.ty-logo{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+
+/* ── INVITE PANEL ── */
+.invite-panel{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:22px 20px;margin:4px 0}
+.invite-panel-hed{font-size:15px;font-weight:800;color:var(--brand);margin-bottom:5px}
+.invite-panel-sub{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:18px}
+.case-code-row{display:flex;align-items:center;gap:10px;background:var(--surface2);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.case-code-val{font-size:20px;font-weight:900;font-family:'Courier New',monospace;color:var(--brand);letter-spacing:.12em;flex:1}
+.inv-copy-btn{padding:6px 13px;border:1.5px solid var(--border2);border-radius:8px;font-size:12px;font-weight:700;background:#fff;cursor:pointer;color:var(--brand);transition:all .15s;white-space:nowrap}
+.inv-copy-btn:hover,.inv-copy-btn.copied{background:var(--brand);color:#fff;border-color:var(--brand)}
+.inv-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.expiry-row{display:flex;gap:8px;margin-bottom:18px}
+.exp-btn{flex:1;padding:8px 4px;border:1.5px solid var(--border2);border-radius:8px;font-size:12px;font-weight:600;background:#fff;cursor:pointer;color:var(--muted);transition:all .15s;text-align:center}
+.exp-btn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.invite-emails{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.invite-email-row{display:flex;gap:6px;align-items:center}
+.invite-email-input{flex:1;padding:10px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:14px;font-family:inherit;color:var(--text);background:var(--bg);outline:none;-webkit-appearance:none}
+.invite-email-input:focus{border-color:var(--accent)}
+.inv-remove-btn{width:30px;height:30px;border:none;background:transparent;cursor:pointer;color:var(--muted);font-size:18px;display:flex;align-items:center;justify-content:center;border-radius:6px;flex-shrink:0}
+.inv-remove-btn:hover{background:var(--rose-d);color:var(--rose)}
+.add-email-btn{display:flex;align-items:center;gap:6px;padding:7px 0;font-size:13px;color:var(--accent);background:none;border:none;cursor:pointer;font-weight:600;margin-bottom:14px}
+.invite-actions{display:flex;gap:8px}
+.invite-feedback{font-size:12px;color:var(--green);margin-top:10px;text-align:center;min-height:16px}
+/* invite banner on reg screen */
+.join-banner{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:12px;padding:14px 16px;margin-bottom:20px;max-width:420px;width:100%}
+.join-banner-title{font-size:13px;font-weight:700;color:#fff;margin-bottom:3px}
+.join-banner-sub{font-size:12px;color:rgba(255,255,255,0.65);line-height:1.4}
+.join-banner-expired{color:var(--rose);font-weight:700}
+.ty-logo svg{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15)}
+.ty-logo span{font-size:15px;font-weight:800;letter-spacing:-.01em}
+
+/* ══════════════════════════════
+   ADMIN — LOGIN
+══════════════════════════════ */
+#admin-login{position:fixed;inset:0;z-index:200;background:var(--brand);display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px}
+#admin-login.active{display:flex}
+.login-card{background:#fff;border-radius:20px;padding:36px 28px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.30)}
+.login-card h2{font-size:20px;font-weight:800;color:var(--brand);margin-bottom:4px}
+.login-card p{font-size:13px;color:var(--muted);margin-bottom:24px}
+.login-err{font-size:12px;color:var(--rose);margin-top:8px;min-height:16px}
+
+/* ══════════════════════════════
+   ADMIN — MAIN
+══════════════════════════════ */
+#admin-screen{position:fixed;inset:0;z-index:190;background:var(--bg);display:none;flex-direction:column;overflow:hidden}
+#admin-screen.active{display:flex}
+.admin-topbar{flex-shrink:0;background:var(--brand);padding:14px 22px;padding-top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;gap:14px}
+.admin-topbar-logo{display:flex;align-items:center;gap:10px}
+.admin-topbar-logo svg{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.15);overflow:hidden}
+.admin-topbar-title{font-size:16px;font-weight:800;color:#fff}
+.admin-topbar-sub{font-size:12px;color:rgba(255,255,255,0.55)}
+.admin-topbar-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.admin-body{flex:1;overflow:hidden;display:flex}
+
+/* Sidebar list */
+.admin-sidebar{width:300px;flex-shrink:0;background:#fff;border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+.admin-sidebar-head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.admin-sidebar-head h3{font-size:14px;font-weight:700;color:var(--brand)}
+.admin-sidebar-count{font-size:12px;color:var(--muted);background:var(--surface2);padding:2px 8px;border-radius:10px}
+.sub-item{padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.sub-item:hover{background:var(--surface2)}
+.sub-item.active{background:var(--brand-lite);border-left:3px solid var(--brand)}
+.sub-item-name{font-size:14px;font-weight:700;color:var(--text)}
+.sub-item-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.sub-item-score{font-size:12px;font-weight:700;color:var(--accent);margin-top:4px}
+.sub-empty{padding:40px 24px;text-align:center;color:var(--muted);font-size:14px}
+
+/* Detail pane */
+.admin-detail{flex:1;overflow-y:auto;padding:28px 32px;-webkit-overflow-scrolling:touch}
+.admin-detail::-webkit-scrollbar{width:4px}
+.admin-detail::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.admin-placeholder{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted);font-size:14px}
+.admin-placeholder svg{opacity:.25}
+
+/* Detail sections */
+.detail-section{margin-bottom:28px}
+.detail-section-title{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.answer-block{background:#fff;border-radius:12px;border:1px solid var(--border);padding:14px 16px;margin-bottom:10px}
+.answer-q{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.answer-a{font-size:14px;color:var(--text);line-height:1.55}
+.score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.score-box{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 10px;text-align:center}
+.score-val{font-size:24px;font-weight:800;color:var(--brand)}
+.score-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.dim-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.dim-name{font-size:13px;color:var(--text);width:120px;flex-shrink:0}
+.dim-track{flex:1;height:6px;border-radius:3px;background:var(--surface3)}
+.dim-fill{height:100%;border-radius:3px;background:var(--accent-g)}
+.dim-fill.bench{background:rgba(37,37,83,0.18)}
+.dim-pct{font-size:12px;color:var(--muted);width:32px;text-align:right;flex-shrink:0}
+.agent-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:700;margin-bottom:16px}
+.agent-badge.automation{background:var(--green-d);color:var(--green)}
+.agent-badge.augmentation{background:var(--amber-d);color:var(--amber)}
+.agent-badge.intelligence{background:rgba(79,70,229,0.12);color:var(--accent)}
+.agent-badge.orchestration{background:var(--rose-d);color:var(--rose)}
+.chip{display:inline-block;padding:4px 10px;border-radius:12px;font-size:12px;background:var(--brand-lite);color:var(--brand);margin:3px 3px 3px 0;font-weight:500}
+.chip.red{background:var(--rose-d);color:var(--rose)}
+
+/* Email editor */
+.email-toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.email-label{font-size:12px;font-weight:700;color:var(--muted);margin-right:auto}
+.email-editor{background:#fff;border:1.5px solid var(--border2);border-radius:12px;padding:24px;min-height:500px;font-family:'Georgia',serif;font-size:15px;line-height:1.75;color:#1a1a2e;outline:none;white-space:pre-wrap;overflow-y:auto}
+.email-editor:focus{border-color:var(--accent)}
+.email-editor h2{font-size:18px;font-weight:700;color:#252553;margin:20px 0 8px}
+.email-editor h3{font-size:15px;font-weight:700;color:#252553;margin:16px 0 6px}
+.email-editor p{margin-bottom:12px}
+.email-editor ul{padding-left:20px;margin-bottom:12px}
+.email-editor li{margin-bottom:4px}
+.email-editor .metrics-table{width:100%;border-collapse:collapse;margin:16px 0}
+.email-editor .metrics-table td{padding:10px 14px;border:1px solid #e2e4ff;font-size:14px}
+.email-editor .metrics-table .label{color:#6b6b9a;font-size:13px}
+.email-editor .metrics-table .value{font-weight:700;color:#252553;font-size:16px}
+.email-editor .highlight-box{background:#f4f5ff;border-left:4px solid #4F46E5;padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0}
+.copy-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#252553;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999}
+.copy-toast.show{opacity:1}
+
+/* ── Responsive: hide sidebar on mobile, show tabs ── */
+@media(max-width:700px){
+  .admin-sidebar{display:none}
+  .admin-detail{padding:20px 16px}
+  .score-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     REGISTRATION SCREEN
+══════════════════════════════ -->
+<div id="reg-screen">
+  <div id="join-banner" class="join-banner" style="display:none"></div>
+  <div class="reg-logo">
+    <svg viewBox="92 215 411 411" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" stroke="#fff" stroke-width="3" stroke-miterlimit="10" d="M342.96,555.32l13.4-15.42c5.16-5.94,12.08-9.14,20.09-10.02,2.47-11.1,11.1-18.89,22.04-19.33,10.7-.43,21.16,6.06,23.92,16.95,3.32,13.09-4.8,25.3-17.38,28.33-12.38,2.99-24.66-4.48-28.42-17.28-6.16.98-10.98,4.01-14.8,8.33l-12.63,14.27c-11.5,12.99-29.32,17.03-45.39,10.94-7.09-2.69-9.34-9.04-13.42-14.57-3.27-4.43-7.31.9-7.88-18.3-11.14-2.92-29.04-8.95-28.33-23.01-19.09-5.1-36.35-13.06-51.33-25.38-17.66-14.53-30.41-35.17-31.48-58.38-.34-7.31,3.07-13.18,8.85-17.09l.25-27.58c.06-7.2,4.73-13.23,11.94-14.26l6.65-.95c3.82-38.06,31.94-62.29,68.84-66.56,2.3-2.54,4.61-4.74,7.66-7.28l-6.82-11.24c-6.33,1.1-11.84-1.88-14.02-6.69-2.74-6.05-.36-12.62,4.38-15.54,5.43-3.34,11.85-2.57,15.84,1.75,4.19,4.53,4.54,11.27.31,16.72l7.34,12.72c7.67-.52,14.8-.66,22.86.07l6.82-12.24c-4.46-5.21-4.57-11.95-.3-16.84,3.82-4.36,11.03-5.61,16.18-2.14s7.25,10.48,3.84,16.25c-2.83,4.81-7.9,6.4-13.54,6.55l-6.05,10.66,7.73,6.96c35.76,4.75,63.91,28.26,68.21,65.33,9.81,1.59,19.12,5.73,18.95,17.31l-.39,27.04c6.44,3.71,9.69,9.71,9.51,17.05-.36,14.84-5.5,28.59-13.94,40.77-16.32,23.56-41.88,36.14-68.86,43.78-.97,13.34-16.57,19.12-27.73,21.88-1.21,8.72,2.15,11.55-5.24,17.52,4.02,14.52,30.79,12.19,42.31-1.08ZM271.13,275.53c0-2.93-2.37-5.3-5.3-5.3s-5.3,2.37-5.3,5.3,2.37,5.3,5.3,5.3,5.3-2.37,5.3-5.3ZM326.34,275.61c0-2.9-2.35-5.24-5.24-5.24s-5.24,2.35-5.24,5.24,2.35,5.24,5.24,5.24,5.24-2.35,5.24-5.24ZM360.4,465.61c10.65-6.34,16.7-15.95,18.09-28.08,2.08-18.14,3.06-36.1,3.1-54.51.03-10.51-1.36-20.54-5.3-30.11-8.9-21.67-30.93-36.2-53.07-39.16-.36,3.06-1.64,4.69-3.73,4.62-5.22-.2-2.65-12.26-15.76-14.29-38.1-5.91-28.23,17.87-37.56,14.31-1.22-.47-2.08-2.35-2.66-4.32-31.71,4.76-56.46,29.27-57.56,62.04-.66,19.68.79,38.89,2.81,58.48,1.39,13.52,8.17,24.51,19.84,31.32,26.35,15.38,70.58,15.71,100.04,10.8,11.41-1.9,21.81-5.18,31.76-11.1ZM399.06,418.74c1-10.83,1.09-21.22.67-31.66-.21-5.1-6.42-8.24-10.55-7.72l-1.88,45.35c4.03,1.12,11.26-.48,11.77-5.97ZM200.46,424.9l-1.9-43.72c-2.74-1.81-10.1-.47-10.44,4.21-.82,11.2-1.37,22.58.09,33.71.92,4.62,8.79,6.75,12.25,5.8ZM254.68,507.11c4.35-6.12,16.2-.65,21.94,1.84,15.45,6.7,19.15,6.04,33.71-.32,6.66-2.91,17.76-8.15,22.91-1.03,25.29-6.8,48.69-19.31,63.44-41.53,6.45-9.71,10.49-20.41,11.13-32.07.19-3.54-.85-6.88-3.23-9.05-6.04,8.4-16.88,6.78-17.95,8.8-2,3.77-.03,23.91-21.78,37.58-27.23,17.12-75.5,17.42-106.53,12.05-28.6-4.94-54.54-17.61-56.73-50.11-7.71-.68-13.89-3.05-19.37-8.15-5.17,8.74.39,24.3,4.31,32.04,13.57,26.79,40.17,42.42,68.16,49.96ZM290.87,535.91l-.07,10.14c-.01,1.57,1.28,3.42,2.56,3.75,1.42.36,4.27-.71,4.24-2.1l-.3-12.02c-.16-6.28,9.93-2.41,24-11.55,3.62-2.35,4.86-6.73,2.89-10.48l-13.88,4.9c-16.72,5.9-30.53,2.35-47.16-4.26-1.28,3.35-.11,7.42,3.17,9.62,14.92,10.05,24.6,5.7,24.55,12.01ZM415.76,533.42c0-8.83-7.16-15.99-15.99-15.99s-15.99,7.16-15.99,15.99,7.16,15.99,15.99,15.99,15.99-7.16,15.99-15.99Z"/><path fill="#fff" fill-rule="evenodd" stroke="none" d="M356.87,453.08c-16.84,13.56-52.01,13.36-73.24,12.75-14.47-.41-28.52-1.89-41.86-6.81-11.09-4.09-18.94-12.39-20.86-24.26-2.76-17-3.18-34.46-.41-51.46,3.48-21.41,21.85-29.81,41.1-33.22,25.8-4.58,64.06-4.35,87.64,8.03,10.56,5.55,16.98,15.26,18.64,27.28,2.25,16.31,1.95,32.85-.97,49.05-1.32,7.31-4.36,14.07-10.04,18.64ZM346.14,451.68c14.83-6.84,14.82-20.55,15.78-35.51.68-10.61.57-21.01-1.25-31.43-1.53-8.75-6.28-15.67-14.06-19.9s-15.65-6.73-24.41-8.05c-18.64-2.81-37.19-2.87-55.84-.41-8.22,1.08-15.85,3.34-23.1,6.93-9.36,4.63-15,12.95-16.25,23.37-1.91,16-1.76,32.04,1.13,47.92,3.08,16.95,22.78,21.39,37.47,22.82,21.38,2.07,61.16,3.22,80.54-5.72Z"/><path fill="#fff" stroke="none" d="M299.06,444.01c-11.39,2.42-22.78-3.37-26.4-14.51-.65-2.01-.64-4.46.27-6.43l43.69.13c.06,11.11-7.74,18.72-17.57,20.81Z"/><circle fill="#fff" stroke="none" cx="260.07" cy="399.38" r="13.27"/><circle fill="#fff" stroke="none" cx="328.14" cy="399.37" r="13.22"/></svg>
+  </div>
+  <h1 class="reg-hed">AI Opportunity Diagnostic</h1>
+  <p class="reg-sub">Tell us a little about yourself and we'll personalise your diagnostic session.</p>
+  <div class="reg-card">
+    <div class="reg-card-title">Your details</div>
+    <div class="field-row">
+      <div class="field"><label for="reg-fname">First name *</label><input id="reg-fname" type="text" placeholder="Anna" autocomplete="given-name"></div>
+      <div class="field"><label for="reg-lname">Last name</label><input id="reg-lname" type="text" placeholder="Larsen" autocomplete="family-name"></div>
+    </div>
+    <div class="field"><label for="reg-role">Your role</label><input id="reg-role" type="text" placeholder="e.g. Operations Manager, COO" autocomplete="organization-title"></div>
+    <div class="field"><label for="reg-website">Company website *</label><input id="reg-website" type="url" placeholder="https://yourcompany.com" autocomplete="url" inputmode="url"></div>
+    <div class="field">
+      <label for="reg-bizarea">Business area / industry *</label>
+      <select id="reg-bizarea">
+        <option value="" disabled selected>Select your sector…</option>
+        <option value="maritime">Maritime / Shipping</option>
+        <option value="healthcare">Healthcare / Pharma</option>
+        <option value="finance">Finance / Insurance</option>
+        <option value="manufacturing">Manufacturing</option>
+        <option value="technology">Technology / SaaS</option>
+        <option value="retail">Retail / E-commerce</option>
+        <option value="government">Government / Public Sector</option>
+        <option value="education">Education</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div class="field"><label for="reg-dept">Department (optional)</label><input id="reg-dept" type="text" placeholder="e.g. Operations, Finance, HR"></div>
+    <p class="reg-err" id="reg-err"></p>
+    <button class="reg-btn" id="reg-start-btn">Start diagnostic <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+  </div>
+  <p class="reg-legal">Your information is used only to personalise this session. By continuing you agree to Aigency's <a href="https://aigency.global/privacy" target="_blank">Privacy Policy</a>.</p>
+</div>
+
+<!-- ══════════════════════════════
+     CHAT SCREEN
+══════════════════════════════ -->
+<div id="chat-screen">
+  <header class="header">
+    <div class="header-avatar">
+      <svg viewBox="92 215 411 411" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" stroke="#fff" stroke-width="3" stroke-miterlimit="10" d="M342.96,555.32l13.4-15.42c5.16-5.94,12.08-9.14,20.09-10.02,2.47-11.1,11.1-18.89,22.04-19.33,10.7-.43,21.16,6.06,23.92,16.95,3.32,13.09-4.8,25.3-17.38,28.33-12.38,2.99-24.66-4.48-28.42-17.28-6.16.98-10.98,4.01-14.8,8.33l-12.63,14.27c-11.5,12.99-29.32,17.03-45.39,10.94-7.09-2.69-9.34-9.04-13.42-14.57-3.27-4.43-7.31.9-7.88-18.3-11.14-2.92-29.04-8.95-28.33-23.01-19.09-5.1-36.35-13.06-51.33-25.38-17.66-14.53-30.41-35.17-31.48-58.38-.34-7.31,3.07-13.18,8.85-17.09l.25-27.58c.06-7.2,4.73-13.23,11.94-14.26l6.65-.95c3.82-38.06,31.94-62.29,68.84-66.56,2.3-2.54,4.61-4.74,7.66-7.28l-6.82-11.24c-6.33,1.1-11.84-1.88-14.02-6.69-2.74-6.05-.36-12.62,4.38-15.54,5.43-3.34,11.85-2.57,15.84,1.75,4.19,4.53,4.54,11.27.31,16.72l7.34,12.72c7.67-.52,14.8-.66,22.86.07l6.82-12.24c-4.46-5.21-4.57-11.95-.3-16.84,3.82-4.36,11.03-5.61,16.18-2.14s7.25,10.48,3.84,16.25c-2.83,4.81-7.9,6.4-13.54,6.55l-6.05,10.66,7.73,6.96c35.76,4.75,63.91,28.26,68.21,65.33,9.81,1.59,19.12,5.73,18.95,17.31l-.39,27.04c6.44,3.71,9.69,9.71,9.51,17.05-.36,14.84-5.5,28.59-13.94,40.77-16.32,23.56-41.88,36.14-68.86,43.78-.97,13.34-16.57,19.12-27.73,21.88-1.21,8.72,2.15,11.55-5.24,17.52,4.02,14.52,30.79,12.19,42.31-1.08ZM271.13,275.53c0-2.93-2.37-5.3-5.3-5.3s-5.3,2.37-5.3,5.3,2.37,5.3,5.3,5.3,5.3-2.37,5.3-5.3ZM326.34,275.61c0-2.9-2.35-5.24-5.24-5.24s-5.24,2.35-5.24,5.24,2.35,5.24,5.24,5.24,5.24-2.35,5.24-5.24ZM360.4,465.61c10.65-6.34,16.7-15.95,18.09-28.08,2.08-18.14,3.06-36.1,3.1-54.51.03-10.51-1.36-20.54-5.3-30.11-8.9-21.67-30.93-36.2-53.07-39.16-.36,3.06-1.64,4.69-3.73,4.62-5.22-.2-2.65-12.26-15.76-14.29-38.1-5.91-28.23,17.87-37.56,14.31-1.22-.47-2.08-2.35-2.66-4.32-31.71,4.76-56.46,29.27-57.56,62.04-.66,19.68.79,38.89,2.81,58.48,1.39,13.52,8.17,24.51,19.84,31.32,26.35,15.38,70.58,15.71,100.04,10.8,11.41-1.9,21.81-5.18,31.76-11.1ZM399.06,418.74c1-10.83,1.09-21.22.67-31.66-.21-5.1-6.42-8.24-10.55-7.72l-1.88,45.35c4.03,1.12,11.26-.48,11.77-5.97ZM200.46,424.9l-1.9-43.72c-2.74-1.81-10.1-.47-10.44,4.21-.82,11.2-1.37,22.58.09,33.71.92,4.62,8.79,6.75,12.25,5.8ZM254.68,507.11c4.35-6.12,16.2-.65,21.94,1.84,15.45,6.7,19.15,6.04,33.71-.32,6.66-2.91,17.76-8.15,22.91-1.03,25.29-6.8,48.69-19.31,63.44-41.53,6.45-9.71,10.49-20.41,11.13-32.07.19-3.54-.85-6.88-3.23-9.05-6.04,8.4-16.88,6.78-17.95,8.8-2,3.77-.03,23.91-21.78,37.58-27.23,17.12-75.5,17.42-106.53,12.05-28.6-4.94-54.54-17.61-56.73-50.11-7.71-.68-13.89-3.05-19.37-8.15-5.17,8.74.39,24.3,4.31,32.04,13.57,26.79,40.17,42.42,68.16,49.96ZM290.87,535.91l-.07,10.14c-.01,1.57,1.28,3.42,2.56,3.75,1.42.36,4.27-.71,4.24-2.1l-.3-12.02c-.16-6.28,9.93-2.41,24-11.55,3.62-2.35,4.86-6.73,2.89-10.48l-13.88,4.9c-16.72,5.9-30.53,2.35-47.16-4.26-1.28,3.35-.11,7.42,3.17,9.62,14.92,10.05,24.6,5.7,24.55,12.01ZM415.76,533.42c0-8.83-7.16-15.99-15.99-15.99s-15.99,7.16-15.99,15.99,7.16,15.99,15.99,15.99,15.99-7.16,15.99-15.99Z"/><path fill="#fff" fill-rule="evenodd" stroke="none" d="M356.87,453.08c-16.84,13.56-52.01,13.36-73.24,12.75-14.47-.41-28.52-1.89-41.86-6.81-11.09-4.09-18.94-12.39-20.86-24.26-2.76-17-3.18-34.46-.41-51.46,3.48-21.41,21.85-29.81,41.1-33.22,25.8-4.58,64.06-4.35,87.64,8.03,10.56,5.55,16.98,15.26,18.64,27.28,2.25,16.31,1.95,32.85-.97,49.05-1.32,7.31-4.36,14.07-10.04,18.64ZM346.14,451.68c14.83-6.84,14.82-20.55,15.78-35.51.68-10.61.57-21.01-1.25-31.43-1.53-8.75-6.28-15.67-14.06-19.9s-15.65-6.73-24.41-8.05c-18.64-2.81-37.19-2.87-55.84-.41-8.22,1.08-15.85,3.34-23.1,6.93-9.36,4.63-15,12.95-16.25,23.37-1.91,16-1.76,32.04,1.13,47.92,3.08,16.95,22.78,21.39,37.47,22.82,21.38,2.07,61.16,3.22,80.54-5.72Z"/><path fill="#fff" stroke="none" d="M299.06,444.01c-11.39,2.42-22.78-3.37-26.4-14.51-.65-2.01-.64-4.46.27-6.43l43.69.13c.06,11.11-7.74,18.72-17.57,20.81Z"/><circle fill="#fff" stroke="none" cx="260.07" cy="399.38" r="13.27"/><circle fill="#fff" stroke="none" cx="328.14" cy="399.37" r="13.22"/></svg>
+    </div>
+    <div class="header-info">
+      <div class="header-name">Aigency</div>
+      <div class="header-sub" id="header-sub">AI Opportunity Diagnostic</div>
+    </div>
+    <div class="header-badge" id="progress-badge">Question 1 of 6</div>
+  </header>
+  <div class="messages" id="messages"></div>
+  <div class="quick-wrap" id="quick-wrap" style="display:none"></div>
+  <div class="input-bar" id="input-bar">
+    <textarea id="user-input" rows="1" placeholder="Type your answer…" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    <button class="send-btn" id="send-btn" aria-label="Send">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     ADMIN LOGIN
+══════════════════════════════ -->
+<div id="admin-login">
+  <div class="login-card">
+    <h2>Admin Access</h2>
+    <p>Enter the admin password to view diagnostic submissions.</p>
+    <div class="field"><label for="admin-pw">Password</label><input id="admin-pw" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+    <p class="login-err" id="login-err"></p>
+    <button class="reg-btn" id="login-btn" style="margin-top:4px">Sign in <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     ADMIN MAIN
+══════════════════════════════ -->
+<div id="admin-screen">
+  <div class="admin-topbar">
+    <div class="admin-topbar-logo">
+      <svg viewBox="92 215 411 411" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" stroke="#fff" stroke-width="3" stroke-miterlimit="10" d="M342.96,555.32l13.4-15.42c5.16-5.94,12.08-9.14,20.09-10.02,2.47-11.1,11.1-18.89,22.04-19.33,10.7-.43,21.16,6.06,23.92,16.95,3.32,13.09-4.8,25.3-17.38,28.33-12.38,2.99-24.66-4.48-28.42-17.28-6.16.98-10.98,4.01-14.8,8.33l-12.63,14.27c-11.5,12.99-29.32,17.03-45.39,10.94-7.09-2.69-9.34-9.04-13.42-14.57-3.27-4.43-7.31.9-7.88-18.3-11.14-2.92-29.04-8.95-28.33-23.01-19.09-5.1-36.35-13.06-51.33-25.38-17.66-14.53-30.41-35.17-31.48-58.38-.34-7.31,3.07-13.18,8.85-17.09l.25-27.58c.06-7.2,4.73-13.23,11.94-14.26l6.65-.95c3.82-38.06,31.94-62.29,68.84-66.56,2.3-2.54,4.61-4.74,7.66-7.28l-6.82-11.24c-6.33,1.1-11.84-1.88-14.02-6.69-2.74-6.05-.36-12.62,4.38-15.54,5.43-3.34,11.85-2.57,15.84,1.75,4.19,4.53,4.54,11.27.31,16.72l7.34,12.72c7.67-.52,14.8-.66,22.86.07l6.82-12.24c-4.46-5.21-4.57-11.95-.3-16.84,3.82-4.36,11.03-5.61,16.18-2.14s7.25,10.48,3.84,16.25c-2.83,4.81-7.9,6.4-13.54,6.55l-6.05,10.66,7.73,6.96c35.76,4.75,63.91,28.26,68.21,65.33,9.81,1.59,19.12,5.73,18.95,17.31l-.39,27.04c6.44,3.71,9.69,9.71,9.51,17.05-.36,14.84-5.5,28.59-13.94,40.77-16.32,23.56-41.88,36.14-68.86,43.78-.97,13.34-16.57,19.12-27.73,21.88-1.21,8.72,2.15,11.55-5.24,17.52,4.02,14.52,30.79,12.19,42.31-1.08ZM271.13,275.53c0-2.93-2.37-5.3-5.3-5.3s-5.3,2.37-5.3,5.3,2.37,5.3,5.3,5.3,5.3-2.37,5.3-5.3ZM326.34,275.61c0-2.9-2.35-5.24-5.24-5.24s-5.24,2.35-5.24,5.24,2.35,5.24,5.24,5.24,5.24-2.35,5.24-5.24ZM360.4,465.61c10.65-6.34,16.7-15.95,18.09-28.08,2.08-18.14,3.06-36.1,3.1-54.51.03-10.51-1.36-20.54-5.3-30.11-8.9-21.67-30.93-36.2-53.07-39.16-.36,3.06-1.64,4.69-3.73,4.62-5.22-.2-2.65-12.26-15.76-14.29-38.1-5.91-28.23,17.87-37.56,14.31-1.22-.47-2.08-2.35-2.66-4.32-31.71,4.76-56.46,29.27-57.56,62.04-.66,19.68.79,38.89,2.81,58.48,1.39,13.52,8.17,24.51,19.84,31.32,26.35,15.38,70.58,15.71,100.04,10.8,11.41-1.9,21.81-5.18,31.76-11.1ZM399.06,418.74c1-10.83,1.09-21.22.67-31.66-.21-5.1-6.42-8.24-10.55-7.72l-1.88,45.35c4.03,1.12,11.26-.48,11.77-5.97ZM200.46,424.9l-1.9-43.72c-2.74-1.81-10.1-.47-10.44,4.21-.82,11.2-1.37,22.58.09,33.71.92,4.62,8.79,6.75,12.25,5.8ZM254.68,507.11c4.35-6.12,16.2-.65,21.94,1.84,15.45,6.7,19.15,6.04,33.71-.32,6.66-2.91,17.76-8.15,22.91-1.03,25.29-6.8,48.69-19.31,63.44-41.53,6.45-9.71,10.49-20.41,11.13-32.07.19-3.54-.85-6.88-3.23-9.05-6.04,8.4-16.88,6.78-17.95,8.8-2,3.77-.03,23.91-21.78,37.58-27.23,17.12-75.5,17.42-106.53,12.05-28.6-4.94-54.54-17.61-56.73-50.11-7.71-.68-13.89-3.05-19.37-8.15-5.17,8.74.39,24.3,4.31,32.04,13.57,26.79,40.17,42.42,68.16,49.96ZM290.87,535.91l-.07,10.14c-.01,1.57,1.28,3.42,2.56,3.75,1.42.36,4.27-.71,4.24-2.1l-.3-12.02c-.16-6.28,9.93-2.41,24-11.55,3.62-2.35,4.86-6.73,2.89-10.48l-13.88,4.9c-16.72,5.9-30.53,2.35-47.16-4.26-1.28,3.35-.11,7.42,3.17,9.62,14.92,10.05,24.6,5.7,24.55,12.01ZM415.76,533.42c0-8.83-7.16-15.99-15.99-15.99s-15.99,7.16-15.99,15.99,7.16,15.99,15.99,15.99,15.99-7.16,15.99-15.99Z"/><path fill="#fff" fill-rule="evenodd" stroke="none" d="M356.87,453.08c-16.84,13.56-52.01,13.36-73.24,12.75-14.47-.41-28.52-1.89-41.86-6.81-11.09-4.09-18.94-12.39-20.86-24.26-2.76-17-3.18-34.46-.41-51.46,3.48-21.41,21.85-29.81,41.1-33.22,25.8-4.58,64.06-4.35,87.64,8.03,10.56,5.55,16.98,15.26,18.64,27.28,2.25,16.31,1.95,32.85-.97,49.05-1.32,7.31-4.36,14.07-10.04,18.64ZM346.14,451.68c14.83-6.84,14.82-20.55,15.78-35.51.68-10.61.57-21.01-1.25-31.43-1.53-8.75-6.28-15.67-14.06-19.9s-15.65-6.73-24.41-8.05c-18.64-2.81-37.19-2.87-55.84-.41-8.22,1.08-15.85,3.34-23.1,6.93-9.36,4.63-15,12.95-16.25,23.37-1.91,16-1.76,32.04,1.13,47.92,3.08,16.95,22.78,21.39,37.47,22.82,21.38,2.07,61.16,3.22,80.54-5.72Z"/><path fill="#fff" stroke="none" d="M299.06,444.01c-11.39,2.42-22.78-3.37-26.4-14.51-.65-2.01-.64-4.46.27-6.43l43.69.13c.06,11.11-7.74,18.72-17.57,20.81Z"/><circle fill="#fff" stroke="none" cx="260.07" cy="399.38" r="13.27"/><circle fill="#fff" stroke="none" cx="328.14" cy="399.37" r="13.22"/></svg>
+      <div><div class="admin-topbar-title">Aigency Admin</div><div class="admin-topbar-sub">Diagnostic submissions</div></div>
+    </div>
+    <div class="admin-topbar-right">
+      <button class="btn btn-outline btn-sm" style="color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.20)" id="admin-logout-btn">Sign out</button>
+    </div>
+  </div>
+  <div class="admin-body">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+      <div class="admin-sidebar-head">
+        <h3>Submissions</h3>
+        <span class="admin-sidebar-count" id="sub-count">0</span>
+      </div>
+      <div id="sub-list"></div>
+    </div>
+    <!-- Detail pane -->
+    <div class="admin-detail" id="admin-detail">
+      <div class="admin-placeholder">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12h6m-3-3v6m9-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Select a submission to review</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="copy-toast" id="copy-toast">Copied to clipboard ✓</div>
+
+<script>
+/* ══════════════════════════════
+   CONSTANTS & DATA
+══════════════════════════════ */
+const ADMIN_PASSWORD = 'aigency2025';
+const STORAGE_KEY = 'aigency_diagnostics';
+
+/* ── Industry-specific question hints ── */
+const INDUSTRY_HINTS = {
+  maritime:     {
+    q1_hint: 'Think about things like ship documentation, port-state compliance, fleet coordination, or voyage reporting.',
+    q3_sys:  'systems like VMS, port management, ISM documentation tools, or spreadsheets',
+    q5_hint: 'flag-state regulations, legacy vessel systems, crew connectivity, or data sovereignty at sea',
+  },
+  healthcare:   {
+    q1_hint: 'Think about things like patient intake, clinical documentation, billing cycles, or compliance reporting.',
+    q3_sys:  'systems like your EHR/EMR, PACS, billing platform, or compliance database',
+    q5_hint: 'patient data privacy (GDPR/HIPAA), clinical validation requirements, or change management with clinical staff',
+  },
+  finance:      {
+    q1_hint: 'Think about things like client onboarding, compliance checks, risk reporting, or claims processing.',
+    q3_sys:  'systems like your CRM, core banking platform, risk management tools, or regulatory reporting suite',
+    q5_hint: 'regulatory compliance and auditability, vendor risk assessments, or integration with legacy core systems',
+  },
+  retail:       {
+    q1_hint: 'Think about things like order management, inventory updates, customer service handling, or returns processing.',
+    q3_sys:  'systems like your POS, ERP, e-commerce platform, or warehouse management system',
+    q5_hint: 'real-time inventory sync, seasonal demand spikes, or multi-channel integration complexity',
+  },
+  manufacturing:{
+    q1_hint: 'Think about things like production planning, quality control, supplier coordination, or maintenance scheduling.',
+    q3_sys:  'systems like your ERP, MES, SCADA, or shop-floor tools',
+    q5_hint: 'OT/IT integration challenges, production downtime risk, safety-critical system constraints, or supplier data quality',
+  },
+  technology:   {
+    q1_hint: 'Think about things like customer onboarding, support ticket triage, release management, or internal reporting.',
+    q3_sys:  'tools like your CRM, Jira/ticketing system, data warehouse, or internal APIs',
+    q5_hint: 'data security and compliance, API integration complexity, or developer adoption and tooling fit',
+  },
+  government:   {
+    q1_hint: 'Think about things like case processing, citizen service requests, regulatory filings, or document management.',
+    q3_sys:  'systems like your case management platform, citizen portals, document management system, or legacy databases',
+    q5_hint: 'procurement and approval cycles, data sovereignty requirements, or public-sector change management',
+  },
+  education:    {
+    q1_hint: 'Think about things like student administration, timetabling, assessment management, or staff and parent communications.',
+    q3_sys:  'systems like your SIS, LMS, scheduling tools, or communication platforms',
+    q5_hint: 'student data privacy, staff training bandwidth, existing vendor contracts, or budget approval timelines',
+  },
+  other:        {
+    q1_hint: 'Think about recurring admin tasks, data entry, reporting workflows, or internal coordination.',
+    q3_sys:  'your CRM, ERP, spreadsheets, or internal tools',
+    q5_hint: 'data privacy, budget constraints, team adoption, or connecting AI to your existing tools',
+  }
+};
+
+const INDUSTRY_DB = {
+  maritime:     {bench:{rep:62,rule:58,data:55,pain:70,vol:65},label:'Maritime / Shipping',context:'The maritime sector faces significant manual overhead in documentation, compliance reporting, and fleet coordination — areas where structured AI agents deliver rapid returns.'},
+  healthcare:   {bench:{rep:58,rule:72,data:60,pain:82,vol:55},label:'Healthcare / Pharma',context:'Healthcare organisations typically carry high rule-based compliance processes — ideal for AI augmentation — while data sensitivity requires careful governance frameworks.'},
+  finance:      {bench:{rep:70,rule:75,data:68,pain:75,vol:72},label:'Finance / Insurance',context:'Financial services lead in agentic readiness due to well-structured data and clear rule sets. Automation and intelligence agents deliver measurable ROI in reporting, compliance and client servicing.'},
+  retail:       {bench:{rep:65,rule:60,data:70,pain:68,vol:80},label:'Retail / E-commerce',context:'Retail\'s high transaction volumes and digital-first data infrastructure make it well-suited for volume-driven automation agents in order management, customer service and inventory.'},
+  manufacturing:{bench:{rep:68,rule:65,data:58,pain:72,vol:75},label:'Manufacturing',context:'Manufacturing environments benefit most from agents that bridge operational data silos — connecting ERP, floor systems and logistics into coherent automated workflows.'},
+  technology:   {bench:{rep:55,rule:52,data:72,pain:60,vol:62},label:'Technology / SaaS',context:'Tech companies typically have strong data infrastructure but processes that require more judgment — making augmentation and intelligence agents the highest-value entry points.'},
+  government:   {bench:{rep:72,rule:80,data:50,pain:78,vol:60},label:'Government / Public Sector',context:'Public sector organisations have highly rule-based, repeatable processes but often lag in data digitisation. Automation agents targeting documentation and citizen-facing services show strong ROI.'},
+  education:    {bench:{rep:60,rule:65,data:48,pain:65,vol:58},label:'Education',context:'Education institutions carry significant administrative burden with moderate digitisation. Agents focused on scheduling, reporting and student communications deliver meaningful staff time savings.'},
+  other:        {bench:{rep:60,rule:60,data:58,pain:65,vol:63},label:'Other',context:'Across sectors, organisations with clear process pain and accessible data see the strongest early returns from AI agents — regardless of industry.'}
+};
+
+const AGENT_DESCRIPTIONS = {
+  Automation: {
+    emoji:'⚡', tagline:'High-frequency, rule-based tasks — run without human involvement.',
+    rationale:'Your process scores highly on both repetitiveness and rule clarity, which are the two primary conditions for full automation. An Automation Agent can execute end-to-end without human oversight, freeing your team entirely from this task.',
+    examples:['Document generation & filing','Data extraction & transformation','Scheduled reporting','Invoice and order processing']
+  },
+  Intelligence: {
+    emoji:'🧠', tagline:'Data-rich analysis and decision support — AI-powered insight.',
+    rationale:'With strong data availability and structured decision criteria, your process is well-suited to an Intelligence Agent that analyses inputs, surfaces patterns and recommends actions — augmenting your team\'s decision quality and speed.',
+    examples:['Trend analysis & forecasting','Risk scoring & flagging','Performance dashboards','Competitor and market monitoring']
+  },
+  Augmentation: {
+    emoji:'🤝', tagline:'Human-in-the-loop — AI handles the groundwork, your team decides.',
+    rationale:'Your process involves significant pain and reasonable repetitiveness, but requires human judgment at key decision points. An Augmentation Agent handles preparation, research and drafting — your team reviews and approves, dramatically cutting their time investment.',
+    examples:['Draft generation for review','Pre-populated forms & reports','Research and summarisation','Meeting prep and follow-up']
+  },
+  Orchestration: {
+    emoji:'🔀', tagline:'Multi-step workflows — coordinates agents and systems across a process.',
+    rationale:'Your process spans multiple steps, systems or teams, making it a strong candidate for an Orchestration Agent that coordinates the end-to-end workflow — routing tasks, triggering sub-agents and ensuring handoffs happen correctly.',
+    examples:['Cross-system workflow management','Multi-department approvals','Customer journey orchestration','Complex scheduling and allocation']
+  }
+};
+
+/* ══════════════════════════════
+   STATE
+══════════════════════════════ */
+const USER = {name:'',firstName:'',role:'',website:'',company:'',industry:'',dept:''};
+const D = {process:'',hoursPerWeek:0,repeatScore:0,ruleScore:0,dataScore:0,painScore:0,volScore:0,agenticScore:0,agentType:'',goals:[],constraints:[],findings:[],transcript:[],keyIssue:''};
+let flowStep = 0;
+
+/* ══════════════════════════════
+   AVATAR SVG (inline reusable)
+══════════════════════════════ */
+const AVT = `<svg viewBox="92 215 411 411" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" stroke="#fff" stroke-width="3" stroke-miterlimit="10" d="M342.96,555.32l13.4-15.42c5.16-5.94,12.08-9.14,20.09-10.02,2.47-11.1,11.1-18.89,22.04-19.33,10.7-.43,21.16,6.06,23.92,16.95,3.32,13.09-4.8,25.3-17.38,28.33-12.38,2.99-24.66-4.48-28.42-17.28-6.16.98-10.98,4.01-14.8,8.33l-12.63,14.27c-11.5,12.99-29.32,17.03-45.39,10.94-7.09-2.69-9.34-9.04-13.42-14.57-3.27-4.43-7.31.9-7.88-18.3-11.14-2.92-29.04-8.95-28.33-23.01-19.09-5.1-36.35-13.06-51.33-25.38-17.66-14.53-30.41-35.17-31.48-58.38-.34-7.31,3.07-13.18,8.85-17.09l.25-27.58c.06-7.2,4.73-13.23,11.94-14.26l6.65-.95c3.82-38.06,31.94-62.29,68.84-66.56,2.3-2.54,4.61-4.74,7.66-7.28l-6.82-11.24c-6.33,1.1-11.84-1.88-14.02-6.69-2.74-6.05-.36-12.62,4.38-15.54,5.43-3.34,11.85-2.57,15.84,1.75,4.19,4.53,4.54,11.27.31,16.72l7.34,12.72c7.67-.52,14.8-.66,22.86.07l6.82-12.24c-4.46-5.21-4.57-11.95-.3-16.84,3.82-4.36,11.03-5.61,16.18-2.14s7.25,10.48,3.84,16.25c-2.83,4.81-7.9,6.4-13.54,6.55l-6.05,10.66,7.73,6.96c35.76,4.75,63.91,28.26,68.21,65.33,9.81,1.59,19.12,5.73,18.95,17.31l-.39,27.04c6.44,3.71,9.69,9.71,9.51,17.05-.36,14.84-5.5,28.59-13.94,40.77-16.32,23.56-41.88,36.14-68.86,43.78-.97,13.34-16.57,19.12-27.73,21.88-1.21,8.72,2.15,11.55-5.24,17.52,4.02,14.52,30.79,12.19,42.31-1.08ZM271.13,275.53c0-2.93-2.37-5.3-5.3-5.3s-5.3,2.37-5.3,5.3,2.37,5.3,5.3,5.3,5.3-2.37,5.3-5.3ZM326.34,275.61c0-2.9-2.35-5.24-5.24-5.24s-5.24,2.35-5.24,5.24,2.35,5.24,5.24,5.24,5.24-2.35,5.24-5.24ZM360.4,465.61c10.65-6.34,16.7-15.95,18.09-28.08,2.08-18.14,3.06-36.1,3.1-54.51.03-10.51-1.36-20.54-5.3-30.11-8.9-21.67-30.93-36.2-53.07-39.16-.36,3.06-1.64,4.69-3.73,4.62-5.22-.2-2.65-12.26-15.76-14.29-38.1-5.91-28.23,17.87-37.56,14.31-1.22-.47-2.08-2.35-2.66-4.32-31.71,4.76-56.46,29.27-57.56,62.04-.66,19.68.79,38.89,2.81,58.48,1.39,13.52,8.17,24.51,19.84,31.32,26.35,15.38,70.58,15.71,100.04,10.8,11.41-1.9,21.81-5.18,31.76-11.1ZM399.06,418.74c1-10.83,1.09-21.22.67-31.66-.21-5.1-6.42-8.24-10.55-7.72l-1.88,45.35c4.03,1.12,11.26-.48,11.77-5.97ZM200.46,424.9l-1.9-43.72c-2.74-1.81-10.1-.47-10.44,4.21-.82,11.2-1.37,22.58.09,33.71.92,4.62,8.79,6.75,12.25,5.8ZM254.68,507.11c4.35-6.12,16.2-.65,21.94,1.84,15.45,6.7,19.15,6.04,33.71-.32,6.66-2.91,17.76-8.15,22.91-1.03,25.29-6.8,48.69-19.31,63.44-41.53,6.45-9.71,10.49-20.41,11.13-32.07.19-3.54-.85-6.88-3.23-9.05-6.04,8.4-16.88,6.78-17.95,8.8-2,3.77-.03,23.91-21.78,37.58-27.23,17.12-75.5,17.42-106.53,12.05-28.6-4.94-54.54-17.61-56.73-50.11-7.71-.68-13.89-3.05-19.37-8.15-5.17,8.74.39,24.3,4.31,32.04,13.57,26.79,40.17,42.42,68.16,49.96ZM290.87,535.91l-.07,10.14c-.01,1.57,1.28,3.42,2.56,3.75,1.42.36,4.27-.71,4.24-2.1l-.3-12.02c-.16-6.28,9.93-2.41,24-11.55,3.62-2.35,4.86-6.73,2.89-10.48l-13.88,4.9c-16.72,5.9-30.53,2.35-47.16-4.26-1.28,3.35-.11,7.42,3.17,9.62,14.92,10.05,24.6,5.7,24.55,12.01ZM415.76,533.42c0-8.83-7.16-15.99-15.99-15.99s-15.99,7.16-15.99,15.99,7.16,15.99,15.99,15.99,15.99-7.16,15.99-15.99Z"/><path fill="#fff" fill-rule="evenodd" stroke="none" d="M356.87,453.08c-16.84,13.56-52.01,13.36-73.24,12.75-14.47-.41-28.52-1.89-41.86-6.81-11.09-4.09-18.94-12.39-20.86-24.26-2.76-17-3.18-34.46-.41-51.46,3.48-21.41,21.85-29.81,41.1-33.22,25.8-4.58,64.06-4.35,87.64,8.03,10.56,5.55,16.98,15.26,18.64,27.28,2.25,16.31,1.95,32.85-.97,49.05-1.32,7.31-4.36,14.07-10.04,18.64ZM346.14,451.68c14.83-6.84,14.82-20.55,15.78-35.51.68-10.61.57-21.01-1.25-31.43-1.53-8.75-6.28-15.67-14.06-19.9s-15.65-6.73-24.41-8.05c-18.64-2.81-37.19-2.87-55.84-.41-8.22,1.08-15.85,3.34-23.1,6.93-9.36,4.63-15,12.95-16.25,23.37-1.91,16-1.76,32.04,1.13,47.92,3.08,16.95,22.78,21.39,37.47,22.82,21.38,2.07,61.16,3.22,80.54-5.72Z"/><path fill="#fff" stroke="none" d="M299.06,444.01c-11.39,2.42-22.78-3.37-26.4-14.51-.65-2.01-.64-4.46.27-6.43l43.69.13c.06,11.11-7.74,18.72-17.57,20.81Z"/><circle fill="#fff" stroke="none" cx="260.07" cy="399.38" r="13.27"/><circle fill="#fff" stroke="none" cx="328.14" cy="399.37" r="13.22"/></svg>`;
+
+/* ══════════════════════════════
+   FLOW DEFINITION — 5 QUESTIONS
+══════════════════════════════ */
+const FLOW = [
+  // Q1
+  {
+    ask:()=>{
+      const ind = INDUSTRY_DB[USER.industry||'other'].label;
+      const h   = INDUSTRY_HINTS[USER.industry||'other'];
+      const roleStr = USER.role ? ` (${USER.role})` : '';
+      return `Welcome, ${USER.firstName}! 👋\n\nGreat to have someone from **${ind}**${roleStr}${USER.company?' at '+USER.company:''} join us.\n\nLet's find your biggest AI opportunity. **What's one process or task that eats up too much time or causes the most frustration for your team — and what makes it such a pain?**\n\n_${h.q1_hint}_`;
+    },
+    handler:(txt)=>{
+      D.process=txt; D.findings.push({type:'process+pain',text:txt.substring(0,150)});
+      const low=txt.toLowerCase(); let p=30;
+      if(/frustrat|pain|slow|waste|manual|tedious|error|hate|bottleneck/i.test(low)) p+=20;
+      if(/hours|days|every day|daily|constant|repeat/i.test(low)) p+=15;
+      if(/critical|urgent|costly|expensive|revenue/i.test(low)) p+=15;
+      D.painScore=Math.min(100,p);
+    },
+    placeholder:'Describe the process and what makes it painful…'
+  },
+  // Q2
+  {
+    ask:()=>`Got it. Now help me understand the scale.\n\n**How many hours a week does your team spend on this — and does it follow the same steps each time, or does it vary a lot?**`,
+    quickReplies:['A few hours — same steps every time','A few hours — varies quite a bit','5–15 hrs/week — same steps','5–15 hrs/week — varies','15+ hrs/week — same steps','15+ hrs/week — varies'],
+    handler:(txt)=>{
+      const low=txt.toLowerCase();
+      const nums=(txt.match(/\d+(\.\d+)?/g)||[]).map(Number);
+      if(nums.length) D.hoursPerWeek=Math.max(...nums);
+      else if(/few|1|2|3|4/i.test(low)) D.hoursPerWeek=3;
+      else if(/5.?15|several/i.test(low)) D.hoursPerWeek=10;
+      else if(/15\+|many|lot/i.test(low)) D.hoursPerWeek=20;
+      else D.hoursPerWeek=8;
+      D.volScore=Math.min(100,Math.max(20,D.hoursPerWeek*5));
+      if(/same steps|routine|always the same/i.test(low)) D.repeatScore=82;
+      else if(/varies|different|lot/i.test(low)) D.repeatScore=35;
+      else { let s=50; if(/repeat|regular/i.test(low)) s+=20; if(/vary|differ/i.test(low)) s-=15; D.repeatScore=Math.min(100,Math.max(10,s)); }
+    },
+    placeholder:'e.g. "About 10 hours a week, same steps each time"…'
+  },
+  // Q3
+  {
+    ask:()=>{
+      const h = INDUSTRY_HINTS[USER.industry||'other'];
+      return `Two quick ones in one:\n\n**Could someone follow a written set of rules to do this correctly?** And **is the information your team needs already in digital systems** — like ${h.q3_sys} — or is it mostly on paper or in emails?`;
+    },
+    quickReplies:['Clear rules + all digital','Clear rules + mostly paper/manual','Fuzzy rules + all digital','Fuzzy rules + mostly paper/manual','Needs judgment + digital data','Needs judgment + manual data'],
+    handler:(txt)=>{
+      const low=txt.toLowerCase();
+      if(/clear rule|written|procedur|checklist/i.test(low)) D.ruleScore=82;
+      else if(/fuzzy|partial|mostly/i.test(low)) D.ruleScore=55;
+      else if(/judgment|expertise|intuition|nuance/i.test(low)) D.ruleScore=25;
+      else { let s=50; if(/rule|clear|defin/i.test(low)) s+=20; if(/judgment|varies/i.test(low)) s-=15; D.ruleScore=Math.min(100,Math.max(10,s)); }
+      if(/all digital|crm|erp|cloud|software|spreadsheet/i.test(low)) D.dataScore=88;
+      else if(/mostly digital/i.test(low)) D.dataScore=68;
+      else if(/mixed|some digital|partial/i.test(low)) D.dataScore=50;
+      else if(/paper|manual|verbal|phone/i.test(low)) D.dataScore=25;
+      else { let s=50; if(/digital|system|database/i.test(low)) s+=20; if(/paper|manual/i.test(low)) s-=15; D.dataScore=Math.min(100,Math.max(10,s)); }
+    },
+    placeholder:'e.g. "Clear rules and most data is in our CRM"…'
+  },
+  // Q4
+  {
+    ask:()=>`Almost there! If an AI agent took this off your team's plate, **what would success look like?** What outcomes matter most?`,
+    handler:(txt)=>{ D.goals=txt.split(/[,;.]+/).map(s=>s.trim()).filter(s=>s.length>3).slice(0,5); if(!D.goals.length) D.goals=[txt.substring(0,100)]; },
+    placeholder:'e.g. save time, fewer errors, faster decisions…'
+  },
+  // Q5
+  {
+    ask:()=>{
+      const h = INDUSTRY_HINTS[USER.industry||'other'];
+      return `Last one. **What's your biggest concern or potential blocker** if you were to move forward — things like ${h.q5_hint}?`;
+    },
+    handler:(txt)=>{ D.constraints=txt.split(/[,;.]+/).map(s=>s.trim()).filter(s=>s.length>3).slice(0,5); if(!D.constraints.length) D.constraints=[txt.substring(0,100)]; },
+    placeholder:'e.g. GDPR, legacy systems, team buy-in…'
+  },
+  // Q6 — thank-you + key issue embedded
+  {
+    ask:()=>`Thank you for your insight. The initial overview indicates that you could save a few hours with a bit of AI assistance. We will analyse your answers in more detail and get back to you with a full report shortly.\n\n**Now, if there was one key issue that would improve your day to day and save you a lot of time and frustration at the office, what would that be?**`,
+    handler:(txt)=>{ D.findings.push({type:'key_issue',text:txt.substring(0,200)}); D.keyIssue=txt; },
+    placeholder:'Describe the one thing that would make the biggest difference…'
+  },
+  // Final sign-off (noInput)
+  { noInput:true, ask:()=>'', handler:()=>{} }
+];
+
+/* ══════════════════════════════
+   SCORING
+══════════════════════════════ */
+function synthesise(d){
+  d.agenticScore = Math.round((d.repeatScore*.25)+(d.ruleScore*.25)+(d.dataScore*.20)+(d.painScore*.15)+(d.volScore*.15));
+  if(d.repeatScore>70&&d.ruleScore>70) d.agentType='Automation';
+  else if(d.dataScore>65&&d.ruleScore>55) d.agentType='Intelligence';
+  else if(d.painScore>65&&d.repeatScore>50) d.agentType='Augmentation';
+  else d.agentType='Orchestration';
+  const ind = INDUSTRY_DB[d.industry||'other'];
+  d.yrSaved = Math.round(d.hoursPerWeek*(85/1000)*52*10)/10;
+  d.payback = Math.round((15/Math.max(d.yrSaved,0.1))*10)/10;
+  d.industryLabel = ind.label;
+  d.bench = ind.bench;
+  return d;
+}
+
+/* ══════════════════════════════
+   STORAGE
+══════════════════════════════ */
+function genCaseId(){ return 'AIG'+Math.random().toString(36).substr(2,6).toUpperCase(); }
+
+function saveSubmission(){
+  const payload = {
+    id: Date.now(),
+    date: new Date().toISOString(),
+    caseId: USER.caseId || genCaseId(),
+    isJoin: !!JOIN_CASE,
+    respondent: { ...USER },
+    scores: {
+      agenticScore: D.agenticScore,
+      agentType: D.agentType,
+      dimensions: { repetitiveness:D.repeatScore, ruleBased:D.ruleScore, dataAvailability:D.dataScore, painLevel:D.painScore, volume:D.volScore }
+    },
+    roi: { annualValueGBP: D.yrSaved*1000, paybackMonths: D.payback, hoursPerWeek: D.hoursPerWeek },
+    process: D.process,
+    goals: D.goals,
+    constraints: D.constraints,
+    findings: D.findings,
+    transcript: D.transcript,
+    keyIssue: D.keyIssue,
+    industry: USER.industry,
+    industryLabel: D.industryLabel,
+    bench: D.bench
+  };
+  const existing = JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  existing.unshift(payload);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+}
+
+function getSubmissions(){ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); }
+function deleteSubmission(id){
+  const filtered = getSubmissions().filter(s=>s.id!==id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+}
+
+/* ══════════════════════════════
+   CHAT HELPERS
+══════════════════════════════ */
+function esc(s){
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/_(.*?)_/g,'<span class="hint">$1</span>')
+    .replace(/\n/g,'<br>');
+}
+function scrollBottom(){ const m=document.getElementById('messages'); requestAnimationFrame(()=>{ m.scrollTop=m.scrollHeight; }); }
+function updateBadge(){
+  const total = FLOW.filter(s=>!s.noInput).length;
+  document.getElementById('progress-badge').textContent =
+    flowStep>=FLOW.length-1 ? 'Complete ✓' : `Question ${Math.min(flowStep+1,total)} of ${total}`;
+}
+function appendBotBubble(html,isTyping=false){
+  const m=document.getElementById('messages'), row=document.createElement('div');
+  row.className='msg-row bot';
+  row.innerHTML=`<div class="msg-avatar">${AVT}</div><div class="bubble">${isTyping?'<div class="typing"><span></span><span></span><span></span></div>':html}</div>`;
+  m.appendChild(row); scrollBottom(); return row;
+}
+function appendUserBubble(text){
+  const m=document.getElementById('messages'), row=document.createElement('div');
+  row.className='msg-row user';
+  row.innerHTML=`<div class="bubble">${esc(text)}</div>`;
+  m.appendChild(row); scrollBottom();
+}
+function showQuickReplies(opts){
+  const qw=document.getElementById('quick-wrap'); qw.innerHTML='';
+  if(!opts||!opts.length){ qw.style.display='none'; return; }
+  opts.forEach(opt=>{ const b=document.createElement('button'); b.className='qr'; b.textContent=opt; b.addEventListener('click',()=>submitAnswer(opt)); qw.appendChild(b); });
+  qw.style.display='flex';
+}
+function setInputActive(active,ph){
+  document.getElementById('input-bar').style.display=active?'flex':'none';
+  if(active&&ph) document.getElementById('user-input').placeholder=ph;
+}
+function botSay(html,delay=600){
+  return new Promise(resolve=>{
+    const row=appendBotBubble('',true), bub=row.querySelector('.bubble');
+    setTimeout(()=>{ bub.innerHTML=html; scrollBottom(); resolve(); },delay);
+  });
+}
+
+/* ══════════════════════════════
+   CONVERSATION ENGINE
+══════════════════════════════ */
+async function advance(userText){
+  if(flowStep>=FLOW.length) return;
+  const step=FLOW[flowStep];
+  if(userText!==null){
+    step.handler(userText);
+    D.transcript.push({step:flowStep, q:step.ask?.()||'', a:userText});
+  }
+  flowStep++;
+  if(flowStep>=FLOW.length) return;
+  const next=FLOW[flowStep];
+  updateBadge();
+  if(next.noInput){
+    setInputActive(false); showQuickReplies([]);
+    synthesise(Object.assign(D,{industry:USER.industry}));
+    const row=appendBotBubble('',true), bub=row.querySelector('.bubble');
+    await new Promise(r=>setTimeout(r,1200));
+    bub.innerHTML=`<div class="ty-card">
+      <div class="ty-logo">${AVT}<span>Aigency</span></div>
+      <p style="font-weight:600;font-size:16px">${JOIN_CASE?'Thanks for sharing your perspective. 🙌 Your input has been added to the team picture.':'Thanks — we\'ll be in touch shortly. 🙌'}</p>
+    </div>`;
+    scrollBottom(); updateBadge();
+    saveSubmission();
+    if(!JOIN_CASE){
+      await new Promise(r=>setTimeout(r,900));
+      showInvitePanel();
+    }
+    return;
+  }
+  await botSay(esc(next.ask()));
+  showQuickReplies(next.quickReplies||[]);
+  setInputActive(true, next.placeholder||'Type your answer…');
+  if(window.innerWidth>600) setTimeout(()=>document.getElementById('user-input').focus(),300);
+}
+
+function submitAnswer(text){
+  const t=(text||document.getElementById('user-input').value).trim();
+  if(!t) return;
+  document.getElementById('user-input').value=''; autoResize();
+  showQuickReplies([]); appendUserBubble(t); advance(t);
+}
+function autoResize(){
+  const ta=document.getElementById('user-input');
+  ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight,120)+'px';
+}
+document.getElementById('send-btn').addEventListener('click',()=>submitAnswer());
+document.getElementById('user-input').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitAnswer();} });
+document.getElementById('user-input').addEventListener('input',autoResize);
+
+/* ══════════════════════════════
+   REGISTRATION
+══════════════════════════════ */
+/* ── JOIN LINK PARAMS ── */
+const _urlP = new URLSearchParams(location.search);
+const JOIN_CASE    = _urlP.get('join') || '';
+const JOIN_CO      = decodeURIComponent(_urlP.get('co') || '');
+const JOIN_EXPIRY  = parseInt(_urlP.get('exp') || '0');
+
+function getParam(k){ const p=new URLSearchParams(location.search); if(p.get(k)) return p.get(k); if(window.AIGENCY_USER&&window.AIGENCY_USER[k]) return window.AIGENCY_USER[k]; return ''; }
+
+/* ── PREFILL & JOIN BANNER ── */
+(function prefill(){
+  const fv=getParam('fname')||getParam('name'); if(fv) document.getElementById('reg-fname').value=fv;
+  ['role','dept'].forEach(k=>{ const v=getParam(k); if(v) document.getElementById('reg-'+k).value=v; });
+  const ind=getParam('industry'); if(ind){ const s=document.getElementById('reg-bizarea'); if([...s.options].some(o=>o.value===ind)) s.value=ind; }
+  const web=getParam('company')||getParam('website'); if(web) document.getElementById('reg-website').value=web;
+  // Handle join link
+  if(JOIN_CASE){
+    const banner=document.getElementById('join-banner');
+    const now=Date.now();
+    if(JOIN_EXPIRY && JOIN_EXPIRY < now){
+      banner.innerHTML=`<div class="join-banner-title">⏰ This invite link has expired</div><div class="join-banner-sub join-banner-expired">Please ask ${JOIN_CO||'your colleague'} to send a fresh invite link.</div>`;
+      banner.style.display='block';
+      document.getElementById('reg-start-btn').disabled=true;
+      document.getElementById('reg-start-btn').style.opacity='.4';
+    } else {
+      const expStr=JOIN_EXPIRY?new Date(JOIN_EXPIRY).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+      banner.innerHTML=`<div class="join-banner-title">👥 You've been invited to contribute</div><div class="join-banner-sub">${JOIN_CO?`<strong>${JOIN_CO}</strong> is building an AI diagnostic for their organisation and wants your perspective.`:'A colleague wants your perspective on their AI diagnostic.'} Takes about 5 minutes.${expStr?' Link valid until '+expStr+'.':''}</div>`;
+      banner.style.display='block';
+      if(JOIN_CO) document.getElementById('reg-website').value=JOIN_CO;
+      document.getElementById('reg-hed').textContent='Share your perspective';
+      document.getElementById('reg-sub').textContent='Your input helps build a fuller picture of where AI agents can have the most impact.';
+    }
+  }
+})();
+
+document.getElementById('reg-start-btn').addEventListener('click',startChat);
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&document.activeElement.tagName==='INPUT'&&document.getElementById('reg-screen').style.display!=='none') startChat(); });
+
+function startChat(){
+  const fname=document.getElementById('reg-fname').value.trim();
+  const lname=document.getElementById('reg-lname').value.trim();
+  const role=document.getElementById('reg-role').value.trim();
+  const websiteRaw=document.getElementById('reg-website').value.trim();
+  const bizarea=document.getElementById('reg-bizarea').value;
+  const dept=document.getElementById('reg-dept').value.trim();
+  const err=document.getElementById('reg-err');
+  err.textContent='';
+  if(!fname){err.textContent='Please enter your first name.';return;}
+  if(!websiteRaw){err.textContent='Please enter your company website.';return;}
+  if(!bizarea){err.textContent='Please select your business area.';return;}
+  USER.name=fname+(lname?' '+lname:''); USER.firstName=fname; USER.role=role;
+  USER.website=/^https?:\/\//i.test(websiteRaw)?websiteRaw:'https://'+websiteRaw;
+  USER.company=websiteRaw.replace(/^https?:\/\//i,'').replace(/\/.*$/,'');
+  USER.industry=bizarea; USER.dept=dept;
+  USER.caseId = JOIN_CASE || genCaseId();
+  document.getElementById('header-sub').textContent=USER.company||'AI Opportunity Diagnostic';
+  document.getElementById('reg-screen').style.display='none';
+  document.getElementById('chat-screen').classList.add('active');
+  initChat();
+}
+
+/* ══════════════════════════════
+   INVITE PANEL
+══════════════════════════════ */
+let INVITE_EXPIRY_DAYS = 3;
+
+function getInviteLink(){
+  const exp = Date.now() + INVITE_EXPIRY_DAYS * 24 * 60 * 60 * 1000;
+  const base = location.href.split('?')[0];
+  const co = encodeURIComponent(USER.company||'');
+  return `${base}?join=${USER.caseId}&co=${co}&exp=${exp}`;
+}
+
+function showInvitePanel(){
+  const company = USER.company || 'your organisation';
+  const emailPH = `colleague@${USER.company||'company.com'}`;
+  const row = appendBotBubble(`<div class="invite-panel" id="invite-panel">
+    <div class="invite-panel-hed">👥 Invite your team for a fuller picture</div>
+    <p class="invite-panel-sub">No single perspective tells the whole story. Getting 3–5 inputs from different roles — operations, finance, IT, and leadership — surfaces the bottlenecks and agent opportunities that one viewpoint alone can miss. Share the link below and let your colleagues add their perspective.</p>
+    <div class="inv-label">Team case code</div>
+    <div class="case-code-row">
+      <div class="case-code-val" id="inv-code-val">${USER.caseId}</div>
+      <button class="inv-copy-btn" id="inv-copy-btn" onclick="copyInviteLink()">Copy link</button>
+    </div>
+    <div class="inv-label">Link valid for</div>
+    <div class="expiry-row">
+      <button class="exp-btn" onclick="setInviteExpiry(1,this)">1 day</button>
+      <button class="exp-btn active" onclick="setInviteExpiry(3,this)">3 days</button>
+      <button class="exp-btn" onclick="setInviteExpiry(7,this)">1 week</button>
+    </div>
+    <div class="inv-label">Invite colleagues (up to 5)</div>
+    <div class="invite-emails" id="invite-emails">
+      <div class="invite-email-row"><input class="invite-email-input" type="email" placeholder="${emailPH}" inputmode="email"></div>
+    </div>
+    <button class="add-email-btn" id="add-email-btn" onclick="addInviteEmail(this,'${emailPH}')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add another
+    </button>
+    <div class="invite-actions">
+      <button class="btn btn-brand btn-sm" onclick="sendInviteEmails()" style="flex:1">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Send invites by email
+      </button>
+      <button class="btn btn-outline btn-sm" onclick="skipInvitePanel()">Skip</button>
+    </div>
+    <div class="invite-feedback" id="invite-feedback"></div>
+  </div>`);
+  scrollBottom();
+}
+
+function setInviteExpiry(days, btn){
+  INVITE_EXPIRY_DAYS = days;
+  document.querySelectorAll('.exp-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function copyInviteLink(){
+  const link = getInviteLink();
+  navigator.clipboard.writeText(link).then(()=>{
+    const btn = document.getElementById('inv-copy-btn');
+    if(btn){ btn.textContent='Copied ✓'; btn.classList.add('copied'); setTimeout(()=>{ btn.textContent='Copy link'; btn.classList.remove('copied'); },2500); }
+  }).catch(()=>{
+    // Fallback for non-https / older browsers
+    const ta = document.createElement('textarea');
+    ta.value = getInviteLink(); ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    const btn = document.getElementById('inv-copy-btn');
+    if(btn){ btn.textContent='Copied ✓'; btn.classList.add('copied'); setTimeout(()=>{ btn.textContent='Copy link'; btn.classList.remove('copied'); },2500); }
+  });
+}
+
+function addInviteEmail(addBtn, ph){
+  const container = document.getElementById('invite-emails');
+  if(!container) return;
+  const rows = container.querySelectorAll('.invite-email-row');
+  if(rows.length >= 5){ addBtn.style.display='none'; return; }
+  const div = document.createElement('div');
+  div.className = 'invite-email-row';
+  div.innerHTML = `<input class="invite-email-input" type="email" placeholder="${ph}" inputmode="email"><button class="inv-remove-btn" onclick="this.parentElement.remove();document.getElementById('add-email-btn').style.display='flex'" title="Remove">×</button>`;
+  container.appendChild(div);
+  div.querySelector('input').focus();
+  if(container.querySelectorAll('.invite-email-row').length >= 5) addBtn.style.display='none';
+  scrollBottom();
+}
+
+function sendInviteEmails(){
+  const inputs = document.querySelectorAll('#invite-emails .invite-email-input');
+  const emails = [...inputs].map(i=>i.value.trim()).filter(e=>e.includes('@'));
+  const fb = document.getElementById('invite-feedback');
+  if(!emails.length){ if(fb) fb.textContent='Please enter at least one email address.'; return; }
+  const link = getInviteLink();
+  const exp = new Date(Date.now() + INVITE_EXPIRY_DAYS * 24 * 60 * 60 * 1000).toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+  const subject = encodeURIComponent(`Join our AI Opportunity Diagnostic — ${USER.company||'team invite'}`);
+  const body = encodeURIComponent(`Hi,\n\nI've just completed an AI Opportunity Diagnostic for ${USER.company||'our organisation'} and would love to get your perspective too.\n\nNo single viewpoint tells the whole story — having a few of us answer means we get a clearer picture of where AI agents could genuinely help across the team.\n\nIt takes about 5 minutes. Here's your personal link (valid until ${exp}):\n${link}\n\nThanks,\n${USER.firstName||USER.name||'A colleague'}`);
+  window.location.href = `mailto:${emails.join(',')}?subject=${subject}&body=${body}`;
+  if(fb) fb.textContent = `✓ Email prepared for ${emails.length} colleague${emails.length>1?'s':''}`;
+}
+
+function skipInvitePanel(){
+  const panel = document.getElementById('invite-panel');
+  if(panel){ const row=panel.closest('.msg-row'); if(row) row.style.display='none'; }
+}
+
+async function initChat(){
+  flowStep=0; updateBadge(); setInputActive(false);
+  await botSay(esc(FLOW[0].ask()),900);
+  showQuickReplies(FLOW[0].quickReplies||[]);
+  setInputActive(true, FLOW[0].placeholder||'Type your answer…');
+  if(window.innerWidth>600) setTimeout(()=>document.getElementById('user-input').focus(),400);
+}
+
+/* ══════════════════════════════
+   ADMIN — ROUTING
+══════════════════════════════ */
+(function routeAdmin(){
+  if(new URLSearchParams(location.search).get('admin')==='1'){
+    document.getElementById('reg-screen').style.display='none';
+    document.getElementById('admin-login').classList.add('active');
+  }
+})();
+
+document.getElementById('login-btn').addEventListener('click', doLogin);
+document.getElementById('admin-pw').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+
+function doLogin(){
+  const pw = document.getElementById('admin-pw').value;
+  if(pw===ADMIN_PASSWORD){
+    document.getElementById('admin-login').classList.remove('active');
+    document.getElementById('admin-screen').classList.add('active');
+    renderAdminList();
+  } else {
+    document.getElementById('login-err').textContent='Incorrect password.';
+    document.getElementById('admin-pw').value='';
+  }
+}
+
+document.getElementById('admin-logout-btn').addEventListener('click',()=>{
+  document.getElementById('admin-screen').classList.remove('active');
+  document.getElementById('admin-login').classList.add('active');
+  document.getElementById('admin-pw').value='';
+  document.getElementById('admin-detail').innerHTML=`<div class="admin-placeholder"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12h6m-3-3v6m9-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Select a submission to review</span></div>`;
+});
+
+/* ══════════════════════════════
+   ADMIN — LIST
+══════════════════════════════ */
+let currentSubId = null;
+
+function renderAdminList(){
+  const subs = getSubmissions();
+  const list = document.getElementById('sub-list');
+  document.getElementById('sub-count').textContent = subs.length;
+  if(!subs.length){ list.innerHTML='<div class="sub-empty">No submissions yet.</div>'; return; }
+  list.innerHTML = subs.map(s=>{
+    const d = new Date(s.date);
+    const dateStr = d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+    return `<div class="sub-item${s.id===currentSubId?' active':''}" data-id="${s.id}">
+      <div class="sub-item-name">${esc(s.respondent.name||'Unknown')}</div>
+      <div class="sub-item-meta">${esc(s.respondent.company||s.respondent.website||'')} · ${dateStr}</div>
+      <div class="sub-item-score">${INDUSTRY_DB[s.industry||'other']?.label||s.industryLabel} · Score: ${s.scores.agenticScore}%</div>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.sub-item').forEach(el=>{
+    el.addEventListener('click',()=>{
+      currentSubId=Number(el.dataset.id);
+      renderAdminDetail(getSubmissions().find(s=>s.id===currentSubId));
+      renderAdminList();
+    });
+  });
+}
+
+/* ══════════════════════════════
+   ADMIN — DETAIL
+══════════════════════════════ */
+function renderAdminDetail(sub){
+  if(!sub) return;
+  const sc = sub.scores, dim = sc.dimensions, ind = INDUSTRY_DB[sub.industry||'other'];
+  const bench = sub.bench || ind.bench;
+  const agentInfo = AGENT_DESCRIPTIONS[sc.agentType] || AGENT_DESCRIPTIONS.Automation;
+  const tc = sc.agentType.toLowerCase();
+  const dims = [
+    {name:'Repetitiveness',val:dim.repetitiveness,bench:bench.rep},
+    {name:'Rule-based',val:dim.ruleBased,bench:bench.rule},
+    {name:'Data available',val:dim.dataAvailability,bench:bench.data},
+    {name:'Pain level',val:dim.painLevel,bench:bench.pain},
+    {name:'Volume',val:dim.volume,bench:bench.vol}
+  ];
+  const qas = sub.transcript||[];
+  const goalsHtml = (sub.goals||[]).map(g=>`<span class="chip">${esc(g)}</span>`).join('');
+  const conHtml = (sub.constraints||[]).map(c=>`<span class="chip red">${esc(c)}</span>`).join('');
+  const d = new Date(sub.date);
+  const dateStr = d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  document.getElementById('admin-detail').innerHTML = `
+    <!-- Header -->
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:16px">
+      <div>
+        <h2 style="font-size:22px;font-weight:800;color:var(--brand);margin-bottom:4px">${esc(sub.respondent.name||'Unknown')}</h2>
+        <div style="font-size:14px;color:var(--muted)">${esc(sub.respondent.role||'')}${sub.respondent.role&&sub.respondent.company?' · ':''}${esc(sub.respondent.company||'')} &nbsp;·&nbsp; ${dateStr}</div>
+        ${sub.respondent.website?`<a href="${esc(sub.respondent.website)}" target="_blank" style="font-size:13px;color:var(--accent)">${esc(sub.respondent.website)}</a>`:''}
+      </div>
+      <button class="btn btn-outline btn-sm" style="color:var(--rose);border-color:var(--rose-d)" onclick="confirmDelete(${sub.id})">Delete</button>
+    </div>
+
+    <!-- Scores -->
+    <div class="detail-section">
+      <div class="detail-section-title">Diagnostic Scores</div>
+      <span class="agent-badge ${tc}">${agentInfo.emoji} ${sc.agentType} Agent</span>
+      <div class="score-grid">
+        <div class="score-box"><div class="score-val">${sc.agenticScore}%</div><div class="score-lbl">Agentic Score</div></div>
+        <div class="score-box"><div class="score-val">~£${sub.roi.annualValueGBP/1000}k</div><div class="score-lbl">Value / yr</div></div>
+        <div class="score-box"><div class="score-val">${sub.roi.paybackMonths}m</div><div class="score-lbl">Payback</div></div>
+      </div>
+      <div style="margin-bottom:16px">
+        ${dims.map(d=>`
+          <div class="dim-row"><span class="dim-name">${d.name}</span><div class="dim-track"><div class="dim-fill" style="width:${d.val}%"></div></div><span class="dim-pct">${d.val}%</span></div>
+          <div class="dim-row" style="margin-top:-5px;margin-bottom:4px"><span class="dim-name" style="font-size:11px;color:var(--muted)">Industry avg</span><div class="dim-track" style="height:4px"><div class="dim-fill bench" style="width:${d.bench}%"></div></div><span class="dim-pct" style="font-size:11px;color:var(--muted)">${d.bench}%</span></div>
+        `).join('')}
+      </div>
+      ${goalsHtml?`<div style="margin-bottom:10px"><span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Goals: </span>${goalsHtml}</div>`:''}
+      ${conHtml?`<div><span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Concerns: </span>${conHtml}</div>`:''}
+    </div>
+
+    <!-- Q&A Transcript -->
+    <div class="detail-section">
+      <div class="detail-section-title">Customer Answers</div>
+      ${qas.map((qa,i)=>`
+        <div class="answer-block">
+          <div class="answer-q">Q${i+1}: ${esc(qa.q.replace(/<[^>]+>/g,'').substring(0,100))}…</div>
+          <div class="answer-a">${esc(qa.a)}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- Email Draft -->
+    <div class="detail-section">
+      <div class="detail-section-title">Generated Email Report</div>
+      <div class="email-toolbar">
+        <span class="email-label">Edit directly in the box below before copying</span>
+        <button class="btn btn-brand btn-sm" onclick="copyEmail()">Copy email</button>
+        <button class="btn btn-outline btn-sm" onclick="regenerateEmail(${sub.id})">Regenerate</button>
+      </div>
+      <div class="email-editor" id="email-editor" contenteditable="true">${generateEmail(sub)}</div>
+    </div>
+  `;
+}
+
+function confirmDelete(id){
+  if(!confirm('Delete this submission? This cannot be undone.')) return;
+  deleteSubmission(id);
+  currentSubId=null;
+  renderAdminList();
+  document.getElementById('admin-detail').innerHTML=`<div class="admin-placeholder"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12h6m-3-3v6m9-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Select a submission to review</span></div>`;
+}
+
+function regenerateEmail(id){
+  const sub = getSubmissions().find(s=>s.id===id);
+  if(sub) document.getElementById('email-editor').innerHTML = generateEmail(sub);
+}
+
+function copyEmail(){
+  const editor = document.getElementById('email-editor');
+  const text = editor.innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    const toast = document.getElementById('copy-toast');
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'),2500);
+  }).catch(()=>{
+    const r=document.createRange(); r.selectNode(editor);
+    window.getSelection().removeAllRanges(); window.getSelection().addRange(r);
+    document.execCommand('copy');
+    window.getSelection().removeAllRanges();
+  });
+}
+
+/* ══════════════════════════════
+   EMAIL GENERATOR
+══════════════════════════════ */
+function generateEmail(sub){
+  const r = sub.respondent;
+  const sc = sub.scores;
+  const dim = sc.dimensions;
+  const ind = INDUSTRY_DB[sub.industry||'other'];
+  const bench = sub.bench || ind.bench;
+  const agentInfo = AGENT_DESCRIPTIONS[sc.agentType];
+  const d = new Date(sub.date);
+  const dateStr = d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const firstName = r.name ? r.name.split(' ')[0] : 'there';
+  const goals = (sub.goals||[]).join(', ') || 'saving time and reducing manual effort';
+  const constraints = (sub.constraints||[]);
+  const processShort = (sub.process||'your identified process').substring(0,80);
+
+  // Above/below benchmark flags
+  function benchFlag(val,bench){ return val>=bench ? '↑ above industry average' : '↓ below industry average'; }
+
+  const constraintSection = constraints.length ? `
+<h3>Noted constraints</h3>
+<p>You flagged the following as potential blockers, which we'll address directly in our proposal:</p>
+<ul>${constraints.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>` : '';
+
+  return `<p>Hi ${esc(firstName)},</p>
+
+<p>Thank you for completing the Aigency AI Opportunity Diagnostic. It was great to learn more about the challenges facing ${esc(r.company||'your organisation')} in the ${esc(ind.label)} sector.</p>
+
+<p>Based on your answers, we've reviewed your responses and prepared this initial summary. We believe there is a meaningful opportunity to deploy AI agents that address the bottlenecks you described — and we'd like to share our thinking.</p>
+
+<div class="highlight-box">
+<strong>Process in focus:</strong> ${esc(processShort)}${sub.process&&sub.process.length>80?'…':''}<br>
+<strong>Time investment:</strong> approx. ${sub.roi.hoursPerWeek} hours/week<br>
+<strong>Agentic readiness score:</strong> ${sc.agenticScore}% (${ind.label} sector average: ~62%)
+</div>
+
+<h2>Our recommendation: ${agentInfo.emoji} ${sc.agentType} Agent</h2>
+
+<p>${agentInfo.rationale}</p>
+
+<p>Typical applications in the ${esc(ind.label)} sector include:</p>
+<ul>${agentInfo.examples.map(e=>`<li>${e}</li>`).join('')}</ul>
+
+<h2>Indicative value</h2>
+
+<table class="metrics-table">
+  <tr>
+    <td><div class="label">Estimated annual value</div><div class="value">~£${sub.roi.annualValueGBP/1000}k</div></td>
+    <td><div class="label">Estimated payback period</div><div class="value">${sub.roi.paybackMonths} months</div></td>
+    <td><div class="label">Hours reclaimed per week</div><div class="value">~${sub.roi.hoursPerWeek} hrs</div></td>
+  </tr>
+</table>
+
+<p><em>These figures are indicative, based on your inputs and ${esc(ind.label)} sector benchmarks. A full scoped proposal will refine these numbers significantly.</em></p>
+
+<h2>How your process compares to the ${esc(ind.label)} sector</h2>
+
+<p>Our benchmarking shows that ${esc(r.company||'your organisation')} is${dim.repetitiveness>=bench.rep?' above':' below'} the sector average on repetitiveness (${dim.repetitiveness}% vs ${bench.rep}% benchmark), and${dim.dataAvailability>=bench.data?' has strong':' has developing'} data availability (${dim.dataAvailability}% vs ${bench.data}% benchmark). Combined, this positions you well for early-stage agentic implementation.</p>
+
+${constraintSection}
+
+<h2>Proposed implementation path</h2>
+
+<p><strong>Phase 1 — Discovery &amp; pilot (0–3 months)</strong><br>
+We conduct a detailed process audit, agree agent scope and data requirements, and build a focused pilot on the highest-impact sub-process. You see tangible results before committing to full build.</p>
+
+<p><strong>Phase 2 — Core agent build (3–6 months)</strong><br>
+We deploy the ${sc.agentType} Agent into your environment, integrate with your existing systems, and establish monitoring and human-oversight workflows. Your goals around ${esc(goals)} are baked into the success criteria.</p>
+
+<p><strong>Phase 3 — Scale &amp; optimise (6–12 months)</strong><br>
+We expand agent capability, identify adjacent processes for automation, and report on ROI against the benchmarks established in Phase 1.</p>
+
+<h2>Next steps</h2>
+
+<p>We'd love to discuss this in more detail and share how we've helped similar ${esc(ind.label)} organisations achieve measurable results. We suggest a 30-minute call to review this summary together and answer any questions.</p>
+
+<p>Please reply to this email or book directly at <a href="https://aigency.global/book">aigency.global/book</a> — we look forward to speaking with you.</p>
+
+<p>Warm regards,</p>
+
+<p><strong>The Aigency Team</strong><br>
+<a href="https://aigency.global">aigency.global</a></p>
+
+<p style="font-size:12px;color:#9999bb;border-top:1px solid #e2e4ff;padding-top:12px;margin-top:20px">This report was generated on ${dateStr} based on your diagnostic session responses. Benchmarks are sourced from Aigency's ${esc(ind.label)} sector dataset.</p>`;
+}
+</script>
+</body>
+</html>

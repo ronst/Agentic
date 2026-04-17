@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workshop Facilitator — ABOVEIT × AI-AGENTS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0&display=block"/>
+<style>
+:root{
+  --bg:#0F1117;--surface:#181B25;--surface2:#1E2230;
+  --border:rgba(255,255,255,0.07);--text:#E8EAF0;
+  --muted:rgba(232,234,240,0.5);--faint:rgba(232,234,240,0.22);
+  --orange:#F97316;--cyan:#22D3EE;--green:#10B981;
+  --amber:#F59E0B;--violet:#8B5CF6;--rose:#FB7185;--blue:#3B82F6;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+.ms{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:inherit;line-height:1;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;vertical-align:-3px;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20;}
+
+/* TOPBAR */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px;flex-shrink:0;gap:16px;}
+.brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;}
+.brand-sep{color:var(--orange);}
+.brand a{color:var(--text);text-decoration:none;}
+.brand a:hover{color:var(--orange);}
+.topbar-mid{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;}
+.phase-pip{width:8px;height:8px;border-radius:50%;background:var(--orange);transition:background 0.3s;flex-shrink:0;}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.lang-toggle{display:flex;background:var(--surface2);border-radius:6px;overflow:hidden;}
+.lang-btn{background:none;border:none;padding:4px 10px;font-size:11px;font-weight:600;letter-spacing:0.05em;color:var(--muted);cursor:pointer;transition:all 0.15s;font-family:inherit;}
+.lang-btn.active{background:var(--orange);color:#fff;}
+.icon-btn{background:none;border:1px solid var(--border);border-radius:7px;padding:5px 7px;cursor:pointer;color:var(--muted);transition:all 0.18s;display:flex;align-items:center;font-size:18px;}
+.icon-btn:hover{border-color:var(--orange);color:var(--text);}
+
+/* LAYOUT */
+.layout{flex:1;display:flex;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:210px;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;flex-shrink:0;padding:8px 0 16px;}
+.sb-label{font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--faint);padding:10px 16px 4px;}
+.phase-item{display:flex;align-items:center;gap:9px;padding:8px 14px;cursor:pointer;transition:background 0.15s;border-left:3px solid transparent;}
+.phase-item:hover{background:var(--surface2);}
+.phase-item.active{background:rgba(249,115,22,0.08);border-left-color:var(--orange);}
+.pi-icon{width:26px;height:26px;border-radius:6px;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Material Symbols Outlined';font-size:14px;color:var(--muted);line-height:1;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20;transition:all 0.15s;}
+.phase-item.active .pi-icon,.phase-item:hover .pi-icon{background:var(--orange);color:#fff;}
+.pi-meta{flex:1;min-width:0;}
+.pi-name{font-size:12px;font-weight:600;line-height:1.2;}
+.pi-dur{font-size:10px;color:var(--muted);margin-top:1px;}
+.pi-done{font-size:14px;color:var(--green);font-family:'Material Symbols Outlined';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 20;white-space:nowrap;-webkit-font-smoothing:antialiased;opacity:0;transition:opacity 0.2s;line-height:1;}
+.phase-item.done .pi-done{opacity:1;}
+
+/* MAIN */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+
+/* PHASE HEADER */
+.phase-hd{padding:18px 26px 0;flex-shrink:0;}
+.phase-hd-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.phase-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:4px 10px;border-radius:20px;background:rgba(249,115,22,0.1);color:var(--orange);}
+.phase-title{font-size:20px;font-weight:800;margin-top:5px;line-height:1.2;}
+.phase-obj{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;max-width:680px;}
+
+/* TIMER */
+.timer-wrap{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.timer-num{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-0.01em;min-width:60px;}
+.timer-num.warn{color:var(--amber);}
+.timer-num.urgent{color:var(--rose);}
+.timer-btns{display:flex;gap:5px;}
+.t-btn{background:var(--surface2);border:1px solid var(--border);border-radius:6px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:all 0.15s;font-family:'Material Symbols Outlined';font-size:16px;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20;white-space:nowrap;-webkit-font-smoothing:antialiased;line-height:1;}
+.t-btn:hover{border-color:var(--orange);color:var(--orange);}
+.timer-bar{height:3px;background:var(--surface2);border-radius:2px;margin:10px 26px 0;overflow:hidden;flex-shrink:0;}
+.timer-fill{height:100%;background:var(--orange);border-radius:2px;transition:width 1s linear;width:100%;}
+
+/* TABS */
+.tab-nav{display:flex;padding:12px 26px 0;border-bottom:1px solid var(--border);flex-shrink:0;gap:2px;}
+.tab-btn{padding:7px 12px;font-size:12px;font-weight:600;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:all 0.15s;font-family:inherit;margin-bottom:-1px;display:flex;align-items:center;gap:5px;}
+.tab-btn.active{color:var(--text);border-bottom-color:var(--orange);}
+.tab-btn:hover{color:var(--text);}
+.tab-ct{background:var(--surface2);border-radius:10px;padding:1px 6px;font-size:10px;}
+.tab-ct.ok{background:rgba(16,185,129,0.15);color:var(--green);}
+
+/* TAB CONTENT */
+.tab-body{flex:1;overflow-y:auto;padding:18px 26px;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* QUESTION CARDS */
+.q-nav-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.q-ctr{font-size:12px;color:var(--muted);}
+.q-nav-btns{display:flex;gap:5px;}
+.qnav-btn{background:var(--surface2);border:1px solid var(--border);border-radius:6px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:all 0.15s;font-family:'Material Symbols Outlined';font-size:16px;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20;white-space:nowrap;-webkit-font-smoothing:antialiased;line-height:1;}
+.qnav-btn:hover{border-color:var(--orange);color:var(--orange);}
+.qnav-btn:disabled{opacity:0.3;cursor:default;}
+.qnav-btn:disabled:hover{border-color:var(--border);color:var(--muted);}
+.q-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:20px 22px;position:relative;min-height:130px;}
+.q-type-badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:3px 8px;border-radius:10px;margin-bottom:12px;}
+.qt-exploratory{background:rgba(34,211,238,0.1);color:var(--cyan);}
+.qt-probing{background:rgba(249,115,22,0.1);color:var(--orange);}
+.qt-constraint{background:rgba(251,113,133,0.1);color:var(--rose);}
+.qt-generative{background:rgba(245,158,11,0.1);color:var(--amber);}
+.qt-ranking{background:rgba(16,185,129,0.1);color:var(--green);}
+.qt-reflective{background:rgba(139,92,246,0.1);color:var(--violet);}
+.q-text{font-size:16px;font-weight:600;line-height:1.45;margin-bottom:12px;}
+.q-why-btn{background:none;border:none;font-size:11px;color:var(--muted);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:4px;padding:0;transition:color 0.15s;}
+.q-why-btn:hover{color:var(--cyan);}
+.q-why{font-size:12px;color:var(--muted);line-height:1.55;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:none;}
+.q-why.open{display:block;}
+.q-asked{position:absolute;top:14px;right:14px;background:none;border:1px solid var(--border);border-radius:14px;padding:3px 9px;font-size:10px;font-weight:600;color:var(--muted);cursor:pointer;transition:all 0.15s;font-family:inherit;}
+.q-asked.on{background:rgba(16,185,129,0.1);border-color:var(--green);color:var(--green);}
+.q-asked:hover{border-color:var(--green);color:var(--green);}
+.q-dots{display:flex;gap:5px;justify-content:center;margin-top:12px;}
+.q-dot{width:6px;height:6px;border-radius:50%;background:var(--surface);border:1px solid var(--border);cursor:pointer;transition:all 0.15s;}
+.q-dot.cur{background:var(--orange);border-color:var(--orange);}
+.q-dot.used{background:var(--green);border-color:var(--green);}
+
+/* CHECKLIST (pre-workshop) */
+.check-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.check-item:last-child{border-bottom:none;}
+.check-box{width:18px;height:18px;border:2px solid var(--border);border-radius:5px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all 0.15s;font-family:'Material Symbols Outlined';font-size:11px;font-variation-settings:'FILL' 1,'wght' 700,'GRAD' 0,'opsz' 20;color:transparent;white-space:nowrap;-webkit-font-smoothing:antialiased;line-height:1;}
+.check-box.on{background:var(--green);border-color:var(--green);color:#fff;}
+.check-text{font-size:13px;line-height:1.5;color:var(--text);}
+
+/* TIPS */
+.tip-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:13px 15px;margin-bottom:10px;display:flex;gap:11px;}
+.tip-ic{font-size:18px;color:var(--amber);flex-shrink:0;margin-top:1px;}
+.tip-body{font-size:13px;line-height:1.55;}
+.tip-body strong{color:var(--amber);}
+.warn-box{background:rgba(251,113,133,0.05);border:1px solid rgba(251,113,133,0.18);border-radius:10px;padding:13px 15px;margin-top:14px;}
+.warn-hd{font-size:9px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;color:var(--rose);margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+.warn-item{font-size:12px;color:var(--muted);line-height:1.5;padding:4px 0;border-bottom:1px solid rgba(251,113,133,0.08);}
+.warn-item:last-child{border-bottom:none;}
+.warn-item::before{content:'⚠ ';color:var(--rose);}
+
+/* MIRO */
+.miro-frame{background:rgba(255,230,68,0.04);border:1px solid rgba(255,230,68,0.14);border-radius:10px;padding:15px;margin-bottom:12px;}
+.miro-hd{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#FFE644;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.miro-desc{font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:11px;}
+.miro-stickies{display:flex;flex-wrap:wrap;gap:6px;}
+.sticky{padding:4px 10px;border-radius:5px;font-size:11px;font-weight:600;}
+.miro-tip{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5;padding-top:10px;border-top:1px dashed var(--border);}
+
+/* OUTPUTS */
+.out-item{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-bottom:1px solid var(--border);}
+.out-item:last-child{border-bottom:none;}
+.out-chk{width:18px;height:18px;border:2px solid var(--border);border-radius:5px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all 0.15s;font-family:'Material Symbols Outlined';font-size:11px;font-variation-settings:'FILL' 1,'wght' 700,'GRAD' 0,'opsz' 20;color:transparent;line-height:1;white-space:nowrap;-webkit-font-smoothing:antialiased;}
+.out-chk.on{background:var(--green);border-color:var(--green);color:#fff;}
+.out-text .out-title{font-size:13px;font-weight:600;margin-bottom:2px;}
+.out-text .out-detail{font-size:11px;color:var(--muted);line-height:1.45;}
+.out-text .out-maps{font-size:10px;color:var(--cyan);font-weight:600;margin-top:3px;}
+.handoff-box{background:rgba(34,211,238,0.06);border:1px solid rgba(34,211,238,0.18);border-radius:10px;padding:14px 16px;margin-top:16px;}
+.handoff-hd{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--cyan);margin-bottom:7px;}
+.handoff-body{font-size:12px;color:var(--muted);line-height:1.55;}
+
+/* DONE BUTTON */
+.mark-done-btn{display:flex;align-items:center;gap:6px;background:none;border:1px solid var(--border);border-radius:8px;padding:7px 13px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all 0.15s;font-family:inherit;margin-top:14px;}
+.mark-done-btn:hover{border-color:var(--green);color:var(--green);}
+.mark-done-btn.on{border-color:var(--green);color:var(--green);background:rgba(16,185,129,0.08);}
+
+/* LIGHT MODE */
+body.light-mode{--bg:#F4F5F8;--surface:#fff;--surface2:#EBEDF2;--border:rgba(0,0,0,0.09);--text:#1A1D26;--muted:rgba(26,29,38,0.55);--faint:rgba(26,29,38,0.28);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <a href="https://aboveit.no" target="_blank">ABOVEIT</a>
+    <span class="brand-sep">×</span>
+    <span>AI-AGENTS</span>
+    <span style="color:var(--muted);font-weight:400;margin-left:4px">Workshop Facilitator</span>
+  </div>
+  <div class="topbar-mid">
+    <div class="phase-pip" id="topPip"></div>
+    <span id="topPhaseName">Pre-Workshop Setup</span>
+  </div>
+  <div class="topbar-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btnEN" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" id="btnNO" onclick="setLang('no')">NO</button>
+    </div>
+    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme"><span class="ms">light_mode</span></button>
+    <a href="agentic-diagnostic-tool.html" title="Open Diagnostic Tool" style="display:flex;align-items:center;" target="_blank">
+      <button class="icon-btn"><span class="ms">open_in_new</span></button>
+    </a>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="main" id="main">
+    <div class="phase-hd" id="phaseHd"></div>
+    <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+    <div class="tab-nav" id="tabNav"></div>
+    <div class="tab-body" id="tabBody"></div>
+  </div>
+</div>
+
+<script>
+// =============================================
+// DATA
+// =============================================
+const PHASES = [
+{
+  id:0, icon:'checklist', mins:0,
+  name:{en:'Pre-Workshop',no:'Forberedelse'},
+  badge:{en:'Setup',no:'Oppsett'},
+  obj:{en:'Prepare the Miro board, your materials, and participant expectations before anyone arrives.',
+       no:'Klargjør Miro-tavlen, materialer og deltakernes forventninger før folk ankommer.'},
+  type:'checklist',
+  checks:[
+    {en:'Send a 3-sentence brief to participants: purpose, format, no prep needed',no:'Send en 3-setningsbriefing til deltakerne: formål, format, ingen forberedelse nødvendig'},
+    {en:'Set up Miro board with 6 frames (see Miro tab)',no:'Sett opp Miro-tavle med 6 rammer (se Miro-fanen)'},
+    {en:'Test screenshare / projector with Miro visible',no:'Test skjermdeling / projektor med Miro synlig'},
+    {en:'Open the Diagnostic Tool in a separate browser tab for notes',no:'Åpne diagnoseverktøyet i en separat nettleserfane for notater'},
+    {en:'Create a Parking Lot area in Miro for off-topic ideas',no:'Lag et Parkeringsplass-område i Miro for ideer utenfor tema'},
+    {en:'Prepare sticky note color guide on Miro canvas',no:'Forbered en fargeguide for post-its på Miro-lerretet'},
+    {en:'Set this facilitator tool to fullscreen on your device',no:'Sett dette verktøyet til fullskjerm på din enhet'},
+  ],
+  tips:[
+    {icon:'schedule',en:'<strong>Arrive 20 minutes early.</strong> The first 5 minutes after participants arrive should feel easy and welcoming, not frantic.',no:'<strong>Ankom 20 minutter tidlig.</strong> De første 5 minuttene etter at deltakerne ankommer bør føles enkel og innbydende, ikke kaotisk.'},
+    {icon:'share_location',en:'<strong>Share the Miro board link in advance</strong> so people can orient themselves before the session starts.',no:'<strong>Del Miro-tavlelenken på forhånd</strong> slik at folk kan orientere seg før sesjonen starter.'},
+    {icon:'co_present',en:'<strong>If remote:</strong> ask everyone to have camera on, and use Miro reactions instead of hand-raising.',no:'<strong>Hvis remote:</strong> be alle ha kamera på, og bruk Miro-reaksjoner i stedet for håndsopprekning.'},
+  ],
+  watchout:[
+    {en:'Don\'t spend time explaining AI in detail before the session — it creates anxiety. Let it emerge naturally from the questions.',no:'Ikke bruk tid på å forklare AI i detalj før sesjonen — det skaper angst. La det komme naturlig fra spørsmålene.'},
+    {en:'If the client insists on a pre-read, keep it to one page maximum.',no:'Hvis kunden insisterer på en forhåndslesning, hold den til maksimalt én side.'},
+  ],
+  miro:{
+    frame:{en:'Full Board Overview',no:'Full tavleoversikt'},
+    desc:{en:'Create 6 frames in this order, left to right, with clear headers. Use a consistent color for each phase (suggested below). Add a sticky note legend showing what each color means.',no:'Opprett 6 rammer i denne rekkefølgen, fra venstre til høyre, med tydelige overskrifter. Bruk en konsistent farge for hver fase.'},
+    stickies:[
+      {color:'#A9F1DF',label:{en:'Frame 1: Welcome & Agenda',no:'Ramme 1: Velkommen'}},
+      {color:'#67C6E3',label:{en:'Frame 2: Process Inventory',no:'Ramme 2: Prosessinventar'}},
+      {color:'#CB9CF2',label:{en:'Frame 3: Pain Clustering',no:'Ramme 3: Smertesortering'}},
+      {color:'#F5D669',label:{en:'Frame 4: Opportunity Ideas',no:'Ramme 4: Mulighetsideer'}},
+      {color:'#FFB347',label:{en:'Frame 5: Impact/Effort Matrix',no:'Ramme 5: Impact/Innsats'}},
+      {color:'#FF9EBC',label:{en:'Frame 6: Roadmap & Next Steps',no:'Ramme 6: Veikart'}},
+    ],
+    tip:{en:'💡 Use Miro\'s "Sticky Note" template as a base, then add your frames on top. Name each frame clearly — participants get confused with unnamed frames.',no:'💡 Bruk Miros "Klistrelapp"-mal som base, og legg til rammene dine på toppen.'}
+  },
+  outputs:[]
+},
+{
+  id:1, icon:'waving_hand', mins:15,
+  name:{en:'Open',no:'Åpning'},
+  badge:{en:'◆ Welcome',no:'◆ Velkommen'},
+  obj:{en:'Build psychological safety, align on purpose, and calibrate the group\'s relationship to AI — before any process mapping begins.',
+       no:'Bygg psykologisk trygghet, skap felles forståelse av formålet, og kartlegg gruppens forhold til AI.'},
+  type:'questions',
+  questions:[
+    {type:'exploratory',
+     q:{en:'What does a typical Tuesday look like for you — hour by hour?',no:'Hvordan ser en typisk tirsdag ut for deg — time for time?'},
+     why:{en:'Grounds everyone in real work, not abstractions. Reveals rhythm, volume, and handoffs before anyone feels pressure to "perform" for the workshop.',no:'Forankrer alle i faktisk arbeid, ikke abstraksjoner. Avslører rytme, volum og overlegginger.'}},
+    {type:'exploratory',
+     q:{en:'What part of your job do you wish you could spend less time on?',no:'Hvilken del av jobben ønsker du at du brukte mindre tid på?'},
+     why:{en:'Opens up frustration gently. People always have an answer — it creates immediate engagement and signals pain without needing the word "problem".',no:'Åpner for frustrasjoner på en skånsom måte. Folk har alltid et svar — det skaper umiddelbart engasjement.'}},
+    {type:'generative',
+     q:{en:'If you had 5 extra hours every week — what would you do with them?',no:'Hvis du hadde 5 ekstra timer i uken — hva ville du gjort med dem?'},
+     why:{en:'Shifts the frame from pain to opportunity. The answer often points directly to high-value work the person wishes they had time for — the natural beneficiary of automation.',no:'Skifter fokus fra smerte til mulighet. Svaret peker ofte direkte på høyverdige oppgaver personen ønsker mer tid til.'}},
+    {type:'ranking',
+     q:{en:'On a scale of 1–5: how ready do you feel your team is for AI tools right now?',no:'På en skala fra 1–5: hvor klar føler du at teamet er for AI-verktøy akkurat nå?'},
+     why:{en:'Calibrates expectations early. A "1" means spend more time on trust-building; a "5" means move faster. Either answer shapes how you facilitate the rest of the session.',no:'Kalibrerer forventninger tidlig. En "1" betyr mer tid på tillit; en "5" betyr du kan bevege deg raskere.'}},
+  ],
+  tips:[
+    {icon:'psychology',en:'<strong>Start with the lightest question first.</strong> People need to warm up before they share real frustration. The "Tuesday" question is deliberately safe.',no:'<strong>Start med det letteste spørsmålet først.</strong> Folk trenger å varme opp før de deler ekte frustrasjon.'},
+    {icon:'groups',en:'<strong>Go around the room for Q1</strong> — give everyone a voice in the first 5 minutes. This dramatically increases participation for the rest of the session.',no:'<strong>Gå rundt i rommet for S1</strong> — gi alle en stemme i de første 5 minuttene.'},
+    {icon:'sticky_note_2',en:'<strong>Capture their words live in Miro.</strong> Seeing their exact language on screen validates participation and builds early ownership.',no:'<strong>Fang deres ord live i Miro.</strong> Å se det de sa på skjermen validerer deltakelse.'},
+  ],
+  watchout:[
+    {en:'Avoid the word "automation" in the opener — it triggers anxiety. Use "how work flows" instead.',no:'Unngå ordet "automatisering" i åpningen — det utløser angst. Bruk "hvordan arbeid flyter" i stedet.'},
+    {en:'If someone rates readiness 1–2, don\'t challenge it. Note it and move on — they\'ll often come around once they see the concrete examples.',no:'Hvis noen rangerer beredskap 1–2, ikke utfordre det. Noter og gå videre.'},
+  ],
+  miro:{
+    frame:{en:'Frame 1 — Welcome & Context',no:'Ramme 1 — Velkommen & Kontekst'},
+    desc:{en:'A simple welcome layout with the agenda, ground rules, and a mood check. Add one column per participant for their name and readiness score.',no:'En enkel velkomstlayout med agenda, kjøreregler og en humørsjekk. Legg til én kolonne per deltaker.'},
+    stickies:[
+      {color:'#A9F1DF',label:{en:'Today\'s goal (1 sticky)',no:'Dagens mål (1 klistrelapp)'}},
+      {color:'#F5D669',label:{en:'Ground rules (3–4 stickies)',no:'Kjøreregler (3–4 klistrelapper)'}},
+      {color:'#FFB3C1',label:{en:'Readiness score per person',no:'Beredskapsscore per person'}},
+    ],
+    tip:{en:'💡 Pre-populate the readiness scale (1–5) as a row of stickies. Participants drag their name to their score — makes the exercise tactile and fast.',no:'💡 Forhåndsfyll beredskapsskalaen (1–5) som en rad klistrelapper. Deltakerne drar navnet sitt til scoren sin.'}
+  },
+  outputs:[
+    {en:'Baseline AI readiness per participant',no:'Baseline AI-beredskap per deltaker',maps:{en:'→ Diagnostic Tool: Step 4 / AI Readiness field',no:'→ Diagnoseverktøy: Steg 4 / AI-beredskapsfeltet'}},
+    {en:'Early signals: processes worth exploring (note names)',no:'Tidlige signaler: prosesser verdt å utforske (noter navn)',maps:{en:'→ Diagnostic Tool: Step 2 / Process list',no:'→ Diagnoseverktøy: Steg 2 / Prosessliste'}},
+  ]
+},
+{
+  id:2, icon:'manage_search', mins:45,
+  name:{en:'Discover',no:'Oppdage'},
+  badge:{en:'◆ Diamond 1 · Discover',no:'◆ Diamant 1 · Oppdage'},
+  obj:{en:'Map all the processes people do — not to solve them, just to surface them. Volume matters here. Aim for 8–15 sticky notes.',
+       no:'Kartlegg alle prosessene folk gjør — ikke for å løse dem, bare for å synliggjøre dem. Volum er viktig her. Sikt mot 8–15 klistrelapper.'},
+  type:'questions',
+  questions:[
+    {type:'exploratory',
+     q:{en:'Walk me through the most time-consuming process you handle each week — step by step.',no:'Gå meg gjennom den mest tidkrevende prosessen du håndterer hver uke — steg for steg.'},
+     why:{en:'The "step by step" framing is critical. It forces specificity and almost always reveals more steps than the person expected — each step is a potential automation point.',no:'Formuleringen "steg for steg" er kritisk. Det tvinger til spesifisitet og avslører nesten alltid flere trinn enn personen forventet.'}},
+    {type:'exploratory',
+     q:{en:'Where do you find yourself copying the same information between systems?',no:'Hvor kopierer du den samme informasjonen mellom systemer?'},
+     why:{en:'Copy-paste between systems is the clearest signal of automation opportunity. This question almost always produces 2–3 new process candidates.',no:'Kopier-lim mellom systemer er det tydeligste signalet på automatiseringsmulighet.'}},
+    {type:'exploratory',
+     q:{en:'Which reports or documents do you produce regularly — and how long do they take?',no:'Hvilke rapporter eller dokumenter produserer du regelmessig — og hvor lang tid tar de?'},
+     why:{en:'Report generation is highly automatable. "How long does it take" anchors the ROI conversation later.',no:'Rapportgenerering er svært automatiserbar. "Hvor lang tid tar det" forankrer ROI-samtalen senere.'}},
+    {type:'probing',
+     q:{en:'Where do you wait for someone else before you can continue your work?',no:'Hvor venter du på noen andre før du kan fortsette arbeidet ditt?'},
+     why:{en:'Waiting for approvals or information from colleagues reveals orchestration and routing agent opportunities — often missed in standard process maps.',no:'Å vente på godkjenninger avslører orkestrerings- og rutingagentmuligheter — ofte oversett i standard prosesskart.'}},
+    {type:'probing',
+     q:{en:'Which tasks feel mechanical — the same steps every time, regardless of who does them?',no:'Hvilke oppgaver føles mekaniske — de samme trinnene hver gang, uavhengig av hvem som gjør dem?'},
+     why:{en:'Repeatability and rule-basedness are the two strongest predictors of automation success. This question scores highly in the diagnostic model.',no:'Gjentakelighet og regelbaserthet er de to sterkeste prediktorene for automatiseringssuksess.'}},
+    {type:'exploratory',
+     q:{en:'What would a new colleague spend the most time learning to do in the first month?',no:'Hva ville en ny kollega bruke mest tid på å lære i den første måneden?'},
+     why:{en:'What is hard to learn is often high-volume and rule-based — exactly the profile that makes good agent candidates. It\'s also psychologically safe framing.',no:'Det som er vanskelig å lære er ofte høyvolum og regelbasert — nøyaktig den profilen som gjør gode agentkandidater.'}},
+    {type:'probing',
+     q:{en:'Where does information get lost, duplicated, or go out of date most often?',no:'Hvor mistes, dupliseres eller utdateres informasjon oftest?'},
+     why:{en:'Data quality issues are a strong pain signal and often point to processes where an agent could maintain clean, up-to-date records.',no:'Datakvalitetsproblemer er et sterkt smertesignal og peker ofte på prosesser der en agent kan vedlikeholde rene, oppdaterte registre.'}},
+  ],
+  tips:[
+    {icon:'sticky_note_2',en:'<strong>One process per sticky note.</strong> Keep Miro moving in real time — seeing the board fill up energises the room.',no:'<strong>Én prosess per klistrelapp.</strong> Hold Miro i gang i sanntid — å se tavlen fylles opp gir energi til rommet.'},
+    {icon:'timer',en:'<strong>Timebox at 6 minutes per person.</strong> Breadth matters more than depth here — you can go deep in Define.',no:'<strong>Tidsbegrens til 6 minutter per person.</strong> Bredde er viktigere enn dybde her.'},
+    {icon:'tune',en:'<strong>Ask follow-up: "How many hours per week?"</strong> for every process mentioned. This number feeds directly into ROI calculation.',no:'<strong>Spør oppfølging: "Hvor mange timer per uke?"</strong> for hver prosess som nevnes.'},
+  ],
+  watchout:[
+    {en:'Stop people from jumping to solutions ("we should use an AI for..."). Park those ideas and return to mapping.',no:'Stopp folk fra å hoppe til løsninger ("vi bør bruke AI for..."). Parker disse ideene og returner til kartlegging.'},
+    {en:'If someone says "everything is already automated" — ask specifically about exceptions, errors, and manual overrides.',no:'Hvis noen sier "alt er allerede automatisert" — spør spesifikt om unntak, feil og manuelle overstyringer.'},
+    {en:'Don\'t record every detail at this stage — process name + hours per week is enough to progress.',no:'Ikke noter alle detaljer på dette stadiet — prosessnavn + timer per uke er nok til å gå videre.'},
+  ],
+  miro:{
+    frame:{en:'Frame 2 — Process Inventory',no:'Ramme 2 — Prosessinventar'},
+    desc:{en:'One large open canvas. Each participant gets a column. They drop sticky notes for every process they do regularly. Facilitator adds hours/week label to each sticky after they describe it.',no:'Ett stort åpent lerret. Hver deltaker får en kolonne. De legger klistrelapper for hver prosess de gjør regelmessig.'},
+    stickies:[
+      {color:'#67C6E3',label:{en:'Process name (blue)',no:'Prosessnavn (blå)'}},
+      {color:'#F5D669',label:{en:'Hours/week (yellow number)',no:'Timer/uke (gult tall)'}},
+      {color:'#FFB3C1',label:{en:'Pain level 1–5 (pink)',no:'Smertsnivå 1–5 (rosa)'}},
+    ],
+    tip:{en:'💡 Use Miro\'s voting feature at the end of Discover — ask everyone to place 3 dots on the processes they feel most pain around. This feeds directly into Define.',no:'💡 Bruk Miros stemmegivingsfunksjon på slutten av Oppdage — be alle plassere 3 prikker på prosessene de føler mest smerte rundt.'}
+  },
+  outputs:[
+    {en:'8–15 named processes with estimated hours/week',no:'8–15 navngitte prosesser med estimerte timer/uke',maps:{en:'→ Diagnostic Tool: Step 2 / Process cards',no:'→ Diagnoseverktøy: Steg 2 / Prosesskort'}},
+    {en:'Pain signals flagged on highest-pain processes',no:'Smertesignaler flagget på prosessene med høyest smerte',maps:{en:'→ Diagnostic Tool: Step 2 / Pain Level slider',no:'→ Diagnoseverktøy: Steg 2 / Smertenivå-slider'}},
+    {en:'Data availability notes (what systems feed each process)',no:'Datatilgjengelighetsnotater (hvilke systemer mater hver prosess)',maps:{en:'→ Diagnostic Tool: Step 2 / Data Availability',no:'→ Diagnoseverktøy: Steg 2 / Datatilgjengelighet'}},
+  ]
+},
+{
+  id:3, icon:'hub', mins:30,
+  name:{en:'Define',no:'Definere'},
+  badge:{en:'◆ Diamond 1 · Define',no:'◆ Diamant 1 · Definere'},
+  obj:{en:'Cluster and prioritise the processes from Discover. Identify the top 3–5 pain points worth building agents for.',
+       no:'Grupper og prioriter prosessene fra Oppdage. Identifiser de 3–5 smertepunktene det er verdt å bygge agenter for.'},
+  type:'questions',
+  questions:[
+    {type:'ranking',
+     q:{en:'Of everything we\'ve mapped — which single process causes you the most frustration on a daily basis?',no:'Av alt vi har kartlagt — hvilken enkelt prosess skaper størst frustrasjon for deg daglig?'},
+     why:{en:'Pain level is the strongest predictor of adoption success. People will tolerate friction in an implementation if the reward is relief from genuine frustration.',no:'Smertenivå er den sterkeste prediktoren for implementeringssuksess. Folk tåler friksjon hvis belønningen er lettelse fra ekte frustrasjon.'}},
+    {type:'ranking',
+     q:{en:'Which process, if fixed, would make the biggest visible difference to your team in the next 90 days?',no:'Hvilken prosess, hvis fikset, ville gjort den største synlige forskjellen for teamet ditt de neste 90 dagene?'},
+     why:{en:'The "90 days" constraint forces pragmatism over aspiration. It also surfaces what participants consider "quick wins" vs "long-term investments".',no:'"90 dager"-begrensningen tvinger pragmatisme fremfor aspirasjon. Det avslører også hva deltakerne ser som "raske gevinster".'}},
+    {type:'probing',
+     q:{en:'How many people are affected when this process breaks down?',no:'Hvor mange mennesker er berørt når denne prosessen bryter sammen?'},
+     why:{en:'Scope multiplies ROI. A process that frustrates one person is different from one that blocks a team of 12.',no:'Omfang multipliserer ROI. En prosess som frustrerer én person er forskjellig fra en som blokkerer et team på 12.'}},
+    {type:'probing',
+     q:{en:'What happens downstream when this process is delayed or wrong?',no:'Hva skjer nedstrøms når denne prosessen er forsinket eller feil?'},
+     why:{en:'Downstream impact reveals hidden costs — customer delays, compliance risks, rework. These rarely appear in the initial hours-per-week estimate.',no:'Nedstrøms påvirkning avslører skjulte kostnader — kundeforsinkelser, compliance-risikoer, omarbeid.'}},
+    {type:'constraint',
+     q:{en:'Is this process a "nice to fix" or a "must fix" — and why?',no:'Er denne prosessen en "fin å fikse" eller en "må fikses" — og hvorfor?'},
+     why:{en:'The answer reveals whether there\'s real organisational urgency. "Must fix" processes get funded; "nice to fix" processes stall in procurement.',no:'Svaret avslører om det er reell organisatorisk hastegrad. "Må fikses"-prosesser blir finansiert; "fin å fikse"-prosesser stopper i innkjøp.'}},
+  ],
+  tips:[
+    {icon:'filter_list',en:'<strong>Use dot voting in Miro</strong> to cluster top pain points before starting Define. Give each participant 3 dots — the hotspots become obvious.',no:'<strong>Bruk prikkstemming i Miro</strong> for å gruppere topp smertepunkter før du starter Definere.'},
+    {icon:'category',en:'<strong>Group processes into clusters</strong> (e.g. "data entry", "reporting", "approvals"). Naming the cluster helps participants see patterns they hadn\'t noticed.',no:'<strong>Grupper prosesser i klynger</strong> (f.eks. "datainntasting", "rapportering", "godkjenninger").'},
+    {icon:'priority_high',en:'<strong>Write "HIGH / MED / LOW" urgency on each sticky</strong> as participants rate them. The visual gradient helps prioritisation feel participatory.',no:'<strong>Skriv "HØY / MED / LAV" hastegrad på hver klistrelapp</strong> mens deltakerne vurderer dem.'},
+  ],
+  watchout:[
+    {en:'Groups often want to discuss every process equally. Hold to timebox ruthlessly — you can always come back.',no:'Grupper vil ofte diskutere hver prosess likt. Hold tidsrammen strengt — du kan alltid komme tilbake.'},
+    {en:'Watch for HiPPO effect (Highest Paid Person\'s Opinion). Redirect with: "Let\'s hear from people closer to this process day-to-day".',no:'Vær oppmerksom på HiPPO-effekten (Høyest betalte personens mening). Omdiriger med: "La oss høre fra folk nærmere denne prosessen daglig".'},
+  ],
+  miro:{
+    frame:{en:'Frame 3 — Pain Point Clustering',no:'Ramme 3 — Smertepunktgruppering'},
+    desc:{en:'Affinity map: move the Discover stickies into clusters. Add an urgency label (High / Medium / Low) and a scope label (how many people affected) to the top 5.',no:'Affinitetskartet: flytt Oppdage-klistrelappene inn i klynger. Legg til en hastegrad-etikett og et omfangsetikett til de 5 beste.'},
+    stickies:[
+      {color:'#FF6B6B',label:{en:'High urgency (red)',no:'Høy hastegrad (rød)'}},
+      {color:'#F5D669',label:{en:'Medium urgency (yellow)',no:'Middels hastegrad (gul)'}},
+      {color:'#A9F1DF',label:{en:'Low urgency (green)',no:'Lav hastegrad (grønn)'}},
+    ],
+    tip:{en:'💡 After voting, take a photo / screenshot of the board and paste it into the Diagnostic Tool\'s Workshop Data section as a reference.',no:'💡 Etter stemming, ta et skjermbilde av tavlen og lim det inn i diagnoseverktøyets Workshop Data-seksjon som referanse.'}
+  },
+  outputs:[
+    {en:'Top 3–5 pain points ranked and clustered',no:'Topp 3–5 smertepunkter rangert og gruppert',maps:{en:'→ Diagnostic Tool: Step 2 / Pain Level + Repetitiveness per process',no:'→ Diagnoseverktøy: Steg 2 / Smertenivå + Gjentakelighet per prosess'}},
+    {en:'Scope confirmed: how many people affected by each',no:'Omfang bekreftet: hvor mange mennesker er berørt av hvert',maps:{en:'→ Diagnostic Tool: Step 1 / Organisation size context',no:'→ Diagnoseverktøy: Steg 1 / Organisasjonsstørrelse kontekst'}},
+  ]
+},
+{
+  id:4, icon:'lightbulb', mins:30,
+  name:{en:'Develop',no:'Utvikle'},
+  badge:{en:'◆ Diamond 2 · Develop',no:'◆ Diamant 2 · Utvikle'},
+  obj:{en:'Generate agent ideas for the top pain points. Explore what ideal looks like and what data exists to support it.',
+       no:'Generer agentideer for de viktigste smertepunktene. Utforsk hva ideelt ser ut og hvilke data som finnes for å støtte det.'},
+  type:'questions',
+  questions:[
+    {type:'generative',
+     q:{en:'If this process were perfect 12 months from now — what would that look like day-to-day?',no:'Hvis denne prosessen var perfekt om 12 måneder — hvordan ville det se ut daglig?'},
+     why:{en:'The future state framing unlocks imagination without triggering technology fear. Participants describe the outcome they want, which naturally reveals what an agent needs to do.',no:'Fremtidstilstandsformuleringen låser opp fantasien uten å utløse teknologifrykt.'}},
+    {type:'probing',
+     q:{en:'What data do you have today that could power a smarter version of this process?',no:'Hvilke data har dere i dag som kan drive en smartere versjon av denne prosessen?'},
+     why:{en:'Data availability is the #1 technical dependency for agent success. This question surfaces it early, before anyone gets attached to an idea that isn\'t feasible.',no:'Datatilgjengelighet er den viktigste tekniske avhengigheten for agentsuksess.'}},
+    {type:'exploratory',
+     q:{en:'Have you seen another team, competitor, or industry handle this better?',no:'Har dere sett et annet team, konkurrent eller bransje håndtere dette bedre?'},
+     why:{en:'Benchmarks create permission to change. If a competitor does it, it\'s not speculative — it\'s achievable.',no:'Referansepunkter skaper tillatelse til å endre. Hvis en konkurrent gjør det, er det ikke spekulativt — det er oppnåelig.'}},
+    {type:'generative',
+     q:{en:'If an AI assistant handled this process overnight — what would you want to find waiting for you in the morning?',no:'Hvis en AI-assistent håndterte denne prosessen over natten — hva ville du finne som ventet på deg om morgenen?'},
+     why:{en:'This question bypasses technical scepticism and goes straight to desired outcomes. The answer almost always describes a specific agent output or action.',no:'Dette spørsmålet omgår teknisk skepsis og går rett til ønskede resultater.'}},
+    {type:'probing',
+     q:{en:'What\'s the one step in this process that\'s most mechanical — where the rule never changes?',no:'Hva er det ene trinnet i denne prosessen som er mest mekanisk — der regelen aldri endres?'},
+     why:{en:'Identifying the most rule-based step within a complex process is the key to finding a starting point for automation. You don\'t need to automate everything — just the repeatable core.',no:'Å identifisere det mest regelbaserte trinnet er nøkkelen til å finne et startpunkt for automatisering.'}},
+  ],
+  tips:[
+    {icon:'explore',en:'<strong>Use "How Might We..." framing</strong> in Miro for this phase. "HMW automatically generate the weekly compliance report?" focuses on action.',no:'<strong>Bruk "Hvordan Kan Vi..."-formulering</strong> i Miro for denne fasen.'},
+    {icon:'draw',en:'<strong>Sketch a simple flow</strong> for the top 2 opportunities in Miro — just boxes and arrows. It reveals complexity and data dependencies instantly.',no:'<strong>Skisser et enkelt flyt</strong> for de 2 beste mulighetene i Miro — bare bokser og piler.'},
+    {icon:'science',en:'<strong>Ask "on a scale of 1–5, how available is the data for this?"</strong> for every idea. Low data availability (1–2) means higher implementation cost.',no:'<strong>Spør "på en skala fra 1–5, hvor tilgjengelig er dataene for dette?"</strong> for hver idé.'},
+  ],
+  watchout:[
+    {en:'Don\'t let "we don\'t have the data" kill an idea prematurely. Note it as a prerequisite and keep exploring.',no:'Ikke la "vi har ikke dataene" drepe en idé for tidlig. Noter det som en forutsetning og fortsett å utforske.'},
+    {en:'Beware of "boiling the ocean" — participants often want to automate their entire department at once. Focus on one process at a time.',no:'Vær forsiktig med "å koke havet" — deltakerne vil ofte automatisere hele avdelingen på en gang.'},
+  ],
+  miro:{
+    frame:{en:'Frame 4 — Opportunity Ideas',no:'Ramme 4 — Mulighetsideer'},
+    desc:{en:'One "How Might We" column per top pain point. Add a simple flow sketch beneath each — input → process → output. Capture data sources available for each.',no:'Én "Hvordan Kan Vi"-kolonne per topp smertepunkt. Legg til en enkel flytskisse under hver — input → prosess → output.'},
+    stickies:[
+      {color:'#F5D669',label:{en:'HMW statement (yellow)',no:'HKV-uttalelse (gul)'}},
+      {color:'#A9F1DF',label:{en:'Data sources available (green)',no:'Tilgjengelige datakilder (grønn)'}},
+      {color:'#CB9CF2',label:{en:'Ideal output (purple)',no:'Ideelt resultat (lilla)'}},
+    ],
+    tip:{en:'💡 "Input → Process → Output" is the key mental model. If participants can\'t describe the output clearly, the agent isn\'t ready to specify yet.',no:'💡 "Input → Prosess → Output" er den viktige mentale modellen.'}
+  },
+  outputs:[
+    {en:'Agent concept per top pain point (name, what it does, what data it needs)',no:'Agentkonsept per topp smertepunkt (navn, hva det gjør, hvilke data det trenger)',maps:{en:'→ Diagnostic Tool: Step 2 / Process scoring (rule-basedness, data availability)',no:'→ Diagnoseverktøy: Steg 2 / Prosesscoring'}},
+    {en:'Data availability score per opportunity (1–5)',no:'Datatilgjengelighetscore per mulighet (1–5)',maps:{en:'→ Diagnostic Tool: Step 2 / Data Availability slider',no:'→ Diagnoseverktøy: Steg 2 / Datatilgjengelighet-slider'}},
+  ]
+},
+{
+  id:5, icon:'settings_suggest', mins:25,
+  name:{en:'Design',no:'Designe'},
+  badge:{en:'◆ Diamond 2 · Design',no:'◆ Diamant 2 · Designe'},
+  obj:{en:'Specify the top 1–2 agents in enough detail to assess feasibility: what it does, what it must not do, and what connects to it.',
+       no:'Spesifiser de 1–2 beste agentene i tilstrekkelig detalj for å vurdere gjennomførbarhet: hva den gjør, hva den ikke må gjøre, og hva som kobles til den.'},
+  type:'questions',
+  questions:[
+    {type:'generative',
+     q:{en:'Step by step — what would this agent do first, second, and third when it starts a task?',no:'Steg for steg — hva ville denne agenten gjøre først, andre og tredje gang den starter en oppgave?'},
+     why:{en:'Forcing sequential steps reveals where the process is truly rule-based vs where it requires human judgement. Steps that can\'t be articulated are steps a human must keep.',no:'Å tvinge sekvensielle trinn avslører hvor prosessen er virkelig regelbasert vs. der den krever menneskelig vurdering.'}},
+    {type:'constraint',
+     q:{en:'What should this agent NEVER do without checking with a human first?',no:'Hva bør denne agenten ALDRI gjøre uten å sjekke med et menneske først?'},
+     why:{en:'This is the single most important governance question. The answer defines the human-in-the-loop checkpoints and directly informs the agent\'s confidence thresholds.',no:'Dette er det viktigste styrings-spørsmålet. Svaret definerer menneske-i-løkken-kontrollpunktene.'}},
+    {type:'constraint',
+     q:{en:'Which systems and teams would this agent need to connect to?',no:'Hvilke systemer og team ville denne agenten trenge å koble til?'},
+     why:{en:'Integration complexity is the most common source of implementation cost overrun. Surfacing this early prevents scope surprises.',no:'Integrasjonskompleksitet er den vanligste kilden til implementeringskostnadsoverskridelse.'}},
+    {type:'constraint',
+     q:{en:'How would you know if the agent made a mistake — and how bad would that be?',no:'Hvordan ville du vite om agenten gjorde en feil — og hvor alvorlig ville det være?'},
+     why:{en:'Error detection and impact defines the monitoring and rollback requirements. High-stakes processes need more conservative confidence thresholds.',no:'Feildeteksjon og -påvirkning definerer overvåkings- og tilbakestillingskravene.'}},
+    {type:'ranking',
+     q:{en:'What level of autonomy are you comfortable giving this agent — 1 (always checks) to 5 (fully autonomous)?',no:'Hvilket autonominivå er du komfortabel med å gi denne agenten — 1 (sjekker alltid) til 5 (fullt autonom)?'},
+     why:{en:'Autonomy appetite calibrates the implementation approach. A "2" means a co-pilot; a "4" means a background worker. This shapes the entire UX and governance model.',no:'Autonomiappetitt kalibrerer implementeringstilnærmingen. En "2" betyr en copilot; en "4" betyr en bakgrunnsarbeider.'}},
+  ],
+  tips:[
+    {icon:'architecture',en:'<strong>Draw the agent boundary in Miro</strong> — a circle with "Agent does" inside and "Human does" outside. Simple but powerful for alignment.',no:'<strong>Tegn agentgrensen i Miro</strong> — en sirkel med "Agent gjør" inni og "Menneske gjør" utenfor.'},
+    {icon:'shield',en:'<strong>Document every "never without checking"</strong> — these become the non-negotiable requirements in the technical spec.',no:'<strong>Dokumenter hver "aldri uten å sjekke"</strong> — disse blir de ikke-forhandlbare kravene i teknisk spesifikasjon.'},
+    {icon:'cable',en:'<strong>List all system names mentioned</strong> in the integration question — even informally. "SAP", "Outlook", "SharePoint" are scope markers.',no:'<strong>List opp alle systemnavn nevnt</strong> i integrasjonsspørsmålet — selv uformelt.'},
+  ],
+  watchout:[
+    {en:'If autonomy appetite is 1–2, this is a co-pilot, not an agent. That\'s fine — but set expectations clearly with the client.',no:'Hvis autonomiappetitt er 1–2, er dette en copilot, ikke en agent. Det er greit — men sett forventningene tydelig med kunden.'},
+    {en:'Watch for "it should just know what to do" — push back gently: "Help me understand what \'knowing\' looks like as a rule."',no:'Pass på "den burde bare vite hva den skal gjøre" — press forsiktig tilbake: "Hjelp meg å forstå hva \'å vite\' ser ut som som en regel."'},
+  ],
+  miro:{
+    frame:{en:'Frame 4b — Agent Spec Cards',no:'Ramme 4b — Agentspesifikasjonskort'},
+    desc:{en:'One card per agent: Name · What it does · What triggers it · What it outputs · What it must not do · Systems it connects to · Autonomy level.',no:'Ett kort per agent: Navn · Hva det gjør · Hva som utløser det · Hva det produserer · Hva det ikke må gjøre · Systemer det kobler til · Autonominivå.'},
+    stickies:[
+      {color:'#67C6E3',label:{en:'Agent actions (blue)',no:'Agenthandlinger (blå)'}},
+      {color:'#FF6B6B',label:{en:'Must NOT do (red)',no:'Må IKKE gjøre (rød)'}},
+      {color:'#A9F1DF',label:{en:'Connected systems (green)',no:'Tilkoblede systemer (grønn)'}},
+    ],
+    tip:{en:'💡 The "Must NOT do" stickies are gold for risk management. Screenshot this section and paste directly into the Diagnostic Tool\'s constraints field.',no:'💡 "Må IKKE gjøre"-klistrelappene er verdifulle for risikostyring. Ta skjermbilde og lim direkte inn i diagnoseverktøyets begrensningsfelt.'}
+  },
+  outputs:[
+    {en:'Agent spec per opportunity: trigger, actions, outputs, constraints',no:'Agentspesifikasjon per mulighet: utløser, handlinger, resultater, begrensninger',maps:{en:'→ Diagnostic Tool: Step 2 / Rule-basedness + Data Availability',no:'→ Diagnoseverktøy: Steg 2 / Regelbaserthet + Datatilgjengelighet'}},
+    {en:'Integration list: all systems mentioned',no:'Integrasjonsliste: alle systemer nevnt',maps:{en:'→ Diagnostic Tool: Step 4 / Key Constraints field',no:'→ Diagnoseverktøy: Steg 4 / Nøkkelbegrensninger'}},
+    {en:'Autonomy appetite score per agent',no:'Autonomiappetittscore per agent',maps:{en:'→ Diagnostic Tool: Step 2 / Process scoring',no:'→ Diagnoseverktøy: Steg 2 / Prosesscoring'}},
+  ]
+},
+{
+  id:6, icon:'leaderboard', mins:20,
+  name:{en:'Deliver',no:'Levere'},
+  badge:{en:'◆ Diamond 3 · Deliver',no:'◆ Diamant 3 · Levere'},
+  obj:{en:'Prioritise the agent opportunities into a phased roadmap. Surface blockers and define what success looks like.',
+       no:'Prioriter agentmulighetene til et faseveikart. Avdekk blokkere og definer hva suksess ser ut som.'},
+  type:'questions',
+  questions:[
+    {type:'ranking',
+     q:{en:'If we could build only one agent this year — which one, and why?',no:'Hvis vi bare kunne bygge én agent i år — hvilken, og hvorfor?'},
+     why:{en:'The constraint forces genuine prioritisation. "Why" is where the business case lives.',no:'Begrensningen tvinger ekte prioritering. "Hvorfor" er der forretningssaken lever.'}},
+    {type:'ranking',
+     q:{en:'Which opportunity has the best chance of success given the data and systems you have today?',no:'Hvilken mulighet har best sjanse for suksess gitt dataene og systemene dere har i dag?'},
+     why:{en:'Feasibility is as important as desirability. Combining the two surfaces the true "quick win" — high pain, high feasibility.',no:'Gjennomførbarhet er like viktig som ønskbarhet. Kombinasjonen avslører den sanne "raske gevinsten".'}},
+    {type:'constraint',
+     q:{en:'What is the single biggest blocker to getting started on this today?',no:'Hva er den største blokkeren for å komme i gang med dette i dag?'},
+     why:{en:'Blockers surface procurement, political, and technical constraints that will kill implementation if not addressed. Better to know now.',no:'Blokkere avslører innkjøps-, politiske og tekniske begrensninger som vil drepe implementering hvis de ikke adresseres.'}},
+    {type:'reflective',
+     q:{en:'What would you need to see in 90 days to call this a success?',no:'Hva ville du trenge å se om 90 dager for å kalle dette en suksess?'},
+     why:{en:'Defining success metrics upfront creates accountability and a clear measurement framework for the ROI case.',no:'Å definere suksessmålestokker på forhånd skaper ansvarlighet og et klart målerammeverk.'}},
+  ],
+  tips:[
+    {icon:'grid_view',en:'<strong>Run an Impact/Effort matrix in Miro</strong> — 2×2 grid with all agents plotted. Top-left (high impact, low effort) = quick wins.',no:'<strong>Kjør en Impact/Innsats-matrise i Miro</strong> — 2×2-rutenett med alle agenter plottet.'},
+    {icon:'flag',en:'<strong>Capture the blocker verbatim.</strong> "IT won\'t give API access" is more useful than "technical constraints". Specificity enables action.',no:'<strong>Fang blokkeren ordrett.</strong> "IT gir ikke API-tilgang" er mer nyttig enn "tekniske begrensninger".'},
+    {icon:'trending_up',en:'<strong>Write the 90-day success metric as a sticky note</strong> and place it on Frame 6. It becomes the first KPI in the proposal.',no:'<strong>Skriv 90-dagers suksessmålestokk som en klistrelapp</strong> og plasser den på Ramme 6.'},
+  ],
+  watchout:[
+    {en:'Groups often rank on enthusiasm, not feasibility. Remind them: "Which one could we actually start in 30 days given current data?"',no:'Grupper rangerer ofte på entusiasme, ikke gjennomførbarhet. Minn dem på: "Hvilken kunne vi faktisk starte om 30 dager gitt dagens data?"'},
+    {en:'Don\'t let "we need to do all of them" derail phasing. A phased roadmap is better than no roadmap.',no:'Ikke la "vi trenger å gjøre dem alle" spore ut faseinndelingen. Et faseveikart er bedre enn intet veikart.'},
+  ],
+  miro:{
+    frame:{en:'Frame 5 — Impact / Effort Matrix',no:'Ramme 5 — Impact / Innsats-matrise'},
+    desc:{en:'A 2×2 grid: Y-axis = Business Impact (Low → High), X-axis = Implementation Effort (Low → High). Plot each agent opportunity as a sticky. Top-left quadrant = prioritise first.',no:'Et 2×2-rutenett: Y-akse = Forretningspåvirkning, X-akse = Implementeringsinnsats. Plotter hver agentmulighet som en klistrelapp.'},
+    stickies:[
+      {color:'#A9F1DF',label:{en:'Quick wins — top left (green)',no:'Raske gevinster — øverst venstre (grønn)'}},
+      {color:'#F5D669',label:{en:'Strategic — top right (yellow)',no:'Strategisk — øverst høyre (gul)'}},
+      {color:'#FFB3C1',label:{en:'Low priority — bottom (pink)',no:'Lav prioritet — bunn (rosa)'}},
+    ],
+    tip:{en:'💡 After plotting, take a screenshot of the matrix and paste it into the Diagnostic Tool\'s Workshop Data as a reference image.',no:'💡 Etter plotting, ta et skjermbilde av matrisen og lim det inn i diagnoseverktøyets Workshop Data.'}
+  },
+  outputs:[
+    {en:'Prioritised roadmap: quick wins, medium-term, strategic',no:'Prioritert veikart: raske gevinster, mellomlang sikt, strategisk',maps:{en:'→ Diagnostic Tool: Step 5 / Review & Synthesise',no:'→ Diagnoseverktøy: Steg 5 / Gjennomgang & Syntese'}},
+    {en:'Blockers and constraints documented',no:'Blokkere og begrensninger dokumentert',maps:{en:'→ Diagnostic Tool: Step 4 / Key Constraints field',no:'→ Diagnoseverktøy: Steg 4 / Nøkkelbegrensninger'}},
+    {en:'90-day success metrics per agent',no:'90-dagers suksessmålestokker per agent',maps:{en:'→ Diagnostic Tool: Step 4 / Strategic Goals',no:'→ Diagnoseverktøy: Steg 4 / Strategiske mål'}},
+  ]
+},
+{
+  id:7, icon:'check_circle', mins:15,
+  name:{en:'Validate',no:'Validere'},
+  badge:{en:'◆ Diamond 3 · Validate',no:'◆ Diamant 3 · Validere'},
+  obj:{en:'Close the session with reflection, capture anything missed, and end on clear next steps.',
+       no:'Avslutt sesjonen med refleksjon, fang det som ble oversett, og avslutt med klare neste steg.'},
+  type:'questions',
+  questions:[
+    {type:'reflective',
+     q:{en:'What surprised you most about today\'s session?',no:'Hva overrasket deg mest om dagens sesjon?'},
+     why:{en:'Surprises reveal assumptions that were challenged. This is also powerful qualitative data for the proposal narrative.',no:'Overraskelser avslører antagelser som ble utfordret. Dette er også kraftfulle kvalitative data for forslagsnarrativet.'}},
+    {type:'reflective',
+     q:{en:'What did we miss — what process should we have talked about?',no:'Hva gikk vi glipp av — hvilken prosess burde vi ha snakket om?'},
+     why:{en:'Always asked last. People need the full session to warm up enough to surface the things they were hesitant to mention earlier.',no:'Spørres alltid sist. Folk trenger hele sesjonen til å varme nok opp til å avdekke det de var nølende med å nevne tidligere.'}},
+    {type:'ranking',
+     q:{en:'Energy check: 1 is "sceptical — show me more", 5 is "let\'s start this week." Where are you?',no:'Energisjekk: 1 er "skeptisk — vis meg mer", 5 er "la oss starte denne uken." Hvor er du?'},
+     why:{en:'Closing sentiment predicts follow-through. A room of 4s and 5s almost always leads to a next meeting. A room of 2s means more trust-building work is needed.',no:'Avslutningssentiment predikerer oppfølging. Et rom av 4-ere og 5-ere fører nesten alltid til et neste møte.'}},
+    {type:'reflective',
+     q:{en:'What\'s the one thing you\'d tell a colleague about what happened here today?',no:'Hva er det ene du ville fortelle en kollega om det som skjedde her i dag?'},
+     why:{en:'Word-of-mouth framing. The answer tells you what the participant will actually remember and share — which is the message that spreads inside the organisation.',no:'Munn-til-munn-formulering. Svaret forteller deg hva deltakeren faktisk vil huske og dele.'}},
+  ],
+  tips:[
+    {icon:'celebration',en:'<strong>End on a high.</strong> Summarise what the group achieved — "You mapped 12 processes, identified 4 agent opportunities, and agreed on a first pilot." Make the work feel real.',no:'<strong>Avslutt på topp.</strong> Oppsummer hva gruppen oppnådde.'},
+    {icon:'calendar_month',en:'<strong>Book the next meeting before people leave the room.</strong> "Can we get 30 minutes in the next two weeks to share the full report?" — close the loop.',no:'<strong>Bestill neste møte før folk forlater rommet.</strong>'},
+    {icon:'photo_camera',en:'<strong>Take a screenshot of the full Miro board</strong> before closing. It\'s the source of truth for the diagnostic tool input.',no:'<strong>Ta et skjermbilde av hele Miro-tavlen</strong> før lukking.'},
+  ],
+  watchout:[
+    {en:'Don\'t run over time at this stage — people have switched off mentally. A short sharp close is better than an exhaustive one.',no:'Ikke overskrid tidsrammen på dette stadiet — folk har slått seg av mentalt.'},
+    {en:'If energy scores are 1–2, don\'t panic. Ask "what would move you from a 2 to a 3?" — it surfaces the real objection.',no:'Hvis energiscorer er 1–2, ikke panikk. Spør "hva ville flytte deg fra en 2 til en 3?"'},
+  ],
+  miro:{
+    frame:{en:'Frame 6 — Roadmap & Next Steps',no:'Ramme 6 — Veikart & Neste steg'},
+    desc:{en:'A simple 3-column timeline: Now (0–90 days) / Next (90–180 days) / Later (180+ days). Place the prioritised agents into the correct column.',no:'En enkel 3-kolonnetidslinje: Nå (0–90 dager) / Neste (90–180 dager) / Senere (180+ dager).'},
+    stickies:[
+      {color:'#A9F1DF',label:{en:'Now — quick wins',no:'Nå — raske gevinster'}},
+      {color:'#F5D669',label:{en:'Next — medium term',no:'Neste — mellomlang sikt'}},
+      {color:'#CB9CF2',label:{en:'Later — strategic',no:'Senere — strategisk'}},
+    ],
+    tip:{en:'💡 Add the energy check scores as a row at the bottom of this frame — it\'s a powerful piece of data for the proposal cover.',no:'💡 Legg til energisjekk-scorene som en rad nederst i denne rammen.'}
+  },
+  outputs:[
+    {en:'Session energy/sentiment scores',no:'Sesjonsenergiscorer',maps:{en:'→ Proposal narrative / closing sentiment',no:'→ Forslagsnarrativ / avslutningssentiment'}},
+    {en:'Any missed processes captured',no:'Eventuelle savnede prosesser fanget',maps:{en:'→ Diagnostic Tool: Step 2 / add remaining process cards',no:'→ Diagnoseverktøy: Steg 2 / legg til resterende prosesskort'}},
+  ]
+},
+{
+  id:8, icon:'open_in_new', mins:0,
+  name:{en:'Handoff',no:'Overlevering'},
+  badge:{en:'Post-Workshop',no:'Etter workshop'},
+  obj:{en:'Transfer workshop findings into the Diagnostic Tool to generate the full report and proposal.',
+       no:'Overfør workshopfunn til diagnoseverktøyet for å generere den fullstendige rapporten og forslaget.'},
+  type:'handoff',
+  steps:[
+    {icon:'looks_one',en:'Open the Diagnostic Tool and start at Step 1 (Client & Context). Fill in client name, country, date, and facilitator.',no:'Åpne diagnoseverktøyet og start på Steg 1 (Klient & Kontekst). Fyll inn klientnavn, land, dato og fasilitator.'},
+    {icon:'looks_two',en:'Step 2: Add each process from your Miro inventory. Score each using the sliders — use your post-it notes for reference.',no:'Steg 2: Legg til hver prosess fra ditt Miro-inventar. Score hver ved hjelp av sliderne.'},
+    {icon:'looks_3',en:'Step 3: Score the processes. Use your Miro dot-vote results to guide pain level. Use the data availability notes from Develop.',no:'Steg 3: Score prosessene. Bruk dine Miro-prikkstemmeresultater for å veilede smertenivå.'},
+    {icon:'looks_4',en:'Step 4: Fill in strategic goals, risk appetite, and key constraints from the Deliver phase.',no:'Steg 4: Fyll inn strategiske mål, risikoappetitt og nøkkelbegrensninger fra Levere-fasen.'},
+    {icon:'looks_5',en:'Step 5: Hit "Synthesise" — the engine generates agent recommendations, ROI, and roadmap automatically.',no:'Steg 5: Trykk "Syntetiser" — motoren genererer agentanbefalinger, ROI og veikart automatisk.'},
+    {icon:'picture_as_pdf',en:'Step 6: Upload Miro screenshots into Workshop Data / Upload Reference. Then hit Print Report or Submit Proposal.',no:'Steg 6: Last opp Miro-skjermbilder i Workshop Data / Last opp referanse. Trykk deretter Skriv ut rapport eller Send forslag.'},
+  ],
+  tips:[],watchout:[],
+  miro:{
+    frame:{en:'Miro → Diagnostic Tool Mapping',no:'Miro → Diagnoseverktøy Mapping'},
+    desc:{en:'Each Miro frame maps directly to a step in the Diagnostic Tool. Use this as a checklist when transferring data.',no:'Hver Miro-ramme kartlegges direkte til et trinn i diagnoseverktøyet.'},
+    stickies:[
+      {color:'#67C6E3',label:{en:'Frame 2 → Step 2 (Processes)',no:'Ramme 2 → Steg 2 (Prosesser)'}},
+      {color:'#CB9CF2',label:{en:'Frame 3 → Step 2 (Scores)',no:'Ramme 3 → Steg 2 (Scorer)'}},
+      {color:'#F5D669',label:{en:'Frame 5 → Step 4 (Constraints)',no:'Ramme 5 → Steg 4 (Begrensninger)'}},
+    ],
+    tip:{en:'💡 Take 30–45 minutes immediately after the session while memory is fresh. The diagnostic tool takes ~20 minutes to complete with good notes.',no:'💡 Ta 30–45 minutter umiddelbart etter sesjonen mens minnet er ferskt.'}
+  },
+  outputs:[]
+}
+];
+
+// =============================================
+// STATE
+// =============================================
+const state = {
+  lang: 'en',
+  phase: 0,
+  tab: 0,
+  qIndex: {},    // phase id → current question index
+  qAsked: {},    // phase id → set of asked indices
+  done: {},      // phase id → bool
+  checks: {},    // phase 0 checklist
+  outputs: {},   // phase id → set of checked output indices
+  timers: {},    // phase id → {seconds, total, running, interval}
+};
+
+// =============================================
+// HELPERS
+// =============================================
+function t(obj) { return (obj && (obj[state.lang] || obj.en)) || ''; }
+function ic(name, extra='') { return `<span class="ms" style="${extra}">${name}</span>`; }
+
+// =============================================
+// TIMER
+// =============================================
+function getTimer(pid) {
+  if (!state.timers[pid]) {
+    const mins = PHASES[pid].mins || 0;
+    state.timers[pid] = { seconds: mins * 60, total: mins * 60, running: false, interval: null };
+  }
+  return state.timers[pid];
+}
+function startTimer(pid) {
+  const tm = getTimer(pid);
+  if (tm.running || tm.total === 0) return;
+  tm.running = true;
+  tm.interval = setInterval(() => {
+    if (tm.seconds > 0) { tm.seconds--; renderTimer(pid); }
+    else { clearInterval(tm.interval); tm.running = false; }
+  }, 1000);
+  renderTimer(pid);
+}
+function pauseTimer(pid) {
+  const tm = getTimer(pid);
+  clearInterval(tm.interval);
+  tm.running = false;
+  renderTimer(pid);
+}
+function resetTimer(pid) {
+  const tm = getTimer(pid);
+  clearInterval(tm.interval);
+  tm.running = false;
+  tm.seconds = tm.total;
+  renderTimer(pid);
+}
+function renderTimer(pid) {
+  const tm = getTimer(pid);
+  const el = document.getElementById('timerNum');
+  const fill = document.getElementById('timerFill');
+  const play = document.getElementById('timerPlay');
+  const pause = document.getElementById('timerPause');
+  if (!el) return;
+  const m = Math.floor(tm.seconds / 60);
+  const s = tm.seconds % 60;
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.className = 'timer-num' + (tm.seconds < 120 && tm.total > 0 ? ' urgent' : tm.seconds < tm.total * 0.3 && tm.total > 0 ? ' warn' : '');
+  if (fill) fill.style.width = tm.total > 0 ? `${(tm.seconds / tm.total) * 100}%` : '100%';
+  if (play) play.style.display = tm.running ? 'none' : 'flex';
+  if (pause) pause.style.display = tm.running ? 'flex' : 'none';
+}
+
+// =============================================
+// RENDER SIDEBAR
+// =============================================
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = `<div class="sb-label">${state.lang === 'no' ? 'Faser' : 'Phases'}</div>` +
+    PHASES.map(ph => `
+      <div class="phase-item${state.phase === ph.id ? ' active' : ''}${state.done[ph.id] ? ' done' : ''}" onclick="goPhase(${ph.id})">
+        <div class="pi-icon">${ph.icon}</div>
+        <div class="pi-meta">
+          <div class="pi-name">${t(ph.name)}</div>
+          <div class="pi-dur">${ph.mins > 0 ? ph.mins + ' min' : (state.lang === 'no' ? 'Forberedelse' : 'Setup')}</div>
+        </div>
+        <div class="pi-done">check_circle</div>
+      </div>`).join('');
+}
+
+// =============================================
+// RENDER PHASE HEADER
+// =============================================
+function renderHeader() {
+  const ph = PHASES[state.phase];
+  const tm = getTimer(state.phase);
+  const pip = document.getElementById('topPip');
+  const pname = document.getElementById('topPhaseName');
+  if (pip) pip.style.background = ph.mins > 0 ? 'var(--orange)' : 'var(--muted)';
+  if (pname) pname.textContent = t(ph.name);
+
+  document.getElementById('phaseHd').innerHTML = `
+    <div class="phase-hd-row">
+      <div>
+        <div class="phase-badge">${ic(ph.icon,'font-size:13px;margin-right:2px')} ${t(ph.badge)}</div>
+        <div class="phase-title">${t(ph.name)}</div>
+        <div class="phase-obj">${t(ph.obj)}</div>
+      </div>
+      ${ph.mins > 0 ? `
+      <div class="timer-wrap">
+        <div class="timer-num" id="timerNum">--:--</div>
+        <div class="timer-btns">
+          <div class="t-btn" id="timerPlay" onclick="startTimer(${ph.id})" title="Start">play_arrow</div>
+          <div class="t-btn" id="timerPause" onclick="pauseTimer(${ph.id})" title="Pause" style="display:none">pause</div>
+          <div class="t-btn" onclick="resetTimer(${ph.id})" title="Reset">replay</div>
+        </div>
+      </div>` : ''}
+    </div>`;
+  if (ph.mins > 0) renderTimer(ph.id);
+}
+
+// =============================================
+// RENDER TABS
+// =============================================
+function renderTabs() {
+  const ph = PHASES[state.phase];
+  const tabs = buildTabs(ph);
+  document.getElementById('tabNav').innerHTML = tabs.map((tb, i) => `
+    <button class="tab-btn${state.tab === i ? ' active' : ''}" onclick="setTab(${i})">
+      ${ic(tb.icon,'font-size:14px')} ${tb.label}
+      ${tb.count !== undefined ? `<span class="tab-ct${tb.done ? ' ok' : ''}">${tb.count}</span>` : ''}
+    </button>`).join('');
+}
+
+function buildTabs(ph) {
+  const isNo = state.lang === 'no';
+  const tabs = [];
+  if (ph.type === 'checklist') {
+    const done = (state.checks[ph.id] || new Set()).size;
+    tabs.push({icon:'checklist', label: isNo ? 'Sjekkliste' : 'Checklist', count: `${done}/${ph.checks.length}`, done: done === ph.checks.length});
+  } else if (ph.type === 'questions') {
+    const asked = (state.qAsked[ph.id] || new Set()).size;
+    tabs.push({icon:'help_outline', label: isNo ? 'Spørsmål' : 'Questions', count: `${asked}/${ph.questions.length}`, done: asked === ph.questions.length});
+  } else if (ph.type === 'handoff') {
+    tabs.push({icon:'checklist', label: isNo ? 'Steg' : 'Steps'});
+  }
+  if (ph.tips && ph.tips.length) tabs.push({icon:'tips_and_updates', label: isNo ? 'Tips' : 'Tips'});
+  tabs.push({icon:'dashboard', label: 'Miro'});
+  if (ph.outputs && ph.outputs.length) {
+    const odone = (state.outputs[ph.id] || new Set()).size;
+    tabs.push({icon:'output', label: isNo ? 'Resultater' : 'Outputs', count: `${odone}/${ph.outputs.length}`, done: odone === ph.outputs.length});
+  }
+  return tabs;
+}
+
+// =============================================
+// RENDER TAB BODY
+// =============================================
+function renderBody() {
+  const ph = PHASES[state.phase];
+  const tabs = buildTabs(ph);
+  const activeTab = tabs[state.tab];
+  const body = document.getElementById('tabBody');
+  if (!activeTab) { body.innerHTML = ''; return; }
+
+  if (activeTab.icon === 'checklist' || activeTab.icon === 'help_outline' || activeTab.icon === 'output') {
+    if (ph.type === 'checklist' && activeTab.icon === 'checklist') { body.innerHTML = renderChecklist(ph); return; }
+    if (ph.type === 'questions' && activeTab.icon === 'help_outline') { body.innerHTML = renderQuestions(ph); return; }
+    if (ph.type === 'handoff') { body.innerHTML = renderHandoffSteps(ph); return; }
+    if (activeTab.icon === 'output') { body.innerHTML = renderOutputs(ph); return; }
+  }
+  if (activeTab.icon === 'tips_and_updates') { body.innerHTML = renderTips(ph); return; }
+  if (activeTab.icon === 'dashboard') { body.innerHTML = renderMiro(ph); return; }
+  body.innerHTML = '';
+}
+
+function renderChecklist(ph) {
+  const checked = state.checks[ph.id] || new Set();
+  return ph.checks.map((c, i) => `
+    <div class="check-item" onclick="toggleCheck(${ph.id},${i})">
+      <div class="check-box${checked.has(i) ? ' on' : ''}">check</div>
+      <div class="check-text">${t(c)}</div>
+    </div>`).join('') +
+    `<button class="mark-done-btn${state.done[ph.id] ? ' on' : ''}" onclick="toggleDone(${ph.id})">
+      ${ic('check_circle','font-size:15px')} ${state.lang === 'no' ? 'Merk fase som fullført' : 'Mark phase as complete'}
+    </button>`;
+}
+
+function renderHandoffSteps(ph) {
+  return ph.steps.map(s => `
+    <div class="check-item">
+      <div style="font-size:18px;color:var(--orange);flex-shrink:0;">${ic(s.icon,'font-size:20px;color:var(--orange)')}</div>
+      <div class="check-text">${t({en:s.en,no:s.no})}</div>
+    </div>`).join('') +
+    `<div class="handoff-box" style="margin-top:14px">
+      <div class="handoff-hd">${ic('open_in_new','font-size:13px')} ${state.lang === 'no' ? 'Åpne diagnoseverktøyet' : 'Open Diagnostic Tool'}</div>
+      <div class="handoff-body">${state.lang === 'no' ? 'Diagnoseverktøyet er i en separat HTML-fil (agentic-diagnostic-tool.html) i samme mappe som dette verktøyet.' : 'The Diagnostic Tool is a separate HTML file (agentic-diagnostic-tool.html) in the same folder as this tool.'} <a href="agentic-diagnostic-tool.html" target="_blank" style="color:var(--cyan)">${state.lang === 'no' ? 'Åpne nå →' : 'Open now →'}</a></div>
+    </div>`;
+}
+
+function renderQuestions(ph) {
+  const qi = state.qIndex[ph.id] || 0;
+  const asked = state.qAsked[ph.id] || new Set();
+  const q = ph.questions[qi];
+  const isNo = state.lang === 'no';
+  return `
+    <div class="q-nav-row">
+      <div class="q-ctr">${isNo ? 'Spørsmål' : 'Question'} ${qi + 1} ${isNo ? 'av' : 'of'} ${ph.questions.length}</div>
+      <div class="q-nav-btns">
+        <div class="qnav-btn" onclick="prevQ(${ph.id})" ${qi === 0 ? 'style="opacity:0.3;pointer-events:none"' : ''}>arrow_back</div>
+        <div class="qnav-btn" onclick="nextQ(${ph.id})" ${qi === ph.questions.length - 1 ? 'style="opacity:0.3;pointer-events:none"' : ''}>arrow_forward</div>
+      </div>
+    </div>
+    <div class="q-card">
+      <button class="q-asked${asked.has(qi) ? ' on' : ''}" onclick="toggleAsked(${ph.id},${qi})">
+        ${asked.has(qi) ? (ic('check','font-size:12px') + ' ' + (isNo ? 'Spurt' : 'Asked')) : (isNo ? 'Merk som spurt' : 'Mark as asked')}
+      </button>
+      <div class="q-type-badge qt-${q.type}">${q.type}</div>
+      <div class="q-text">${t(q.q)}</div>
+      <button class="q-why-btn" onclick="toggleWhy(this)">
+        ${ic('info','font-size:13px')} ${isNo ? 'Hvorfor dette spørsmålet?' : 'Why this question?'}
+      </button>
+      <div class="q-why">${t(q.why)}</div>
+    </div>
+    <div class="q-dots">
+      ${ph.questions.map((_,i) => `<div class="q-dot${i===qi?' cur':''}${asked.has(i)?' used':''}" onclick="goQ(${ph.id},${i})"></div>`).join('')}
+    </div>
+    <button class="mark-done-btn${state.done[ph.id] ? ' on' : ''}" onclick="toggleDone(${ph.id})" style="margin-top:16px">
+      ${ic('check_circle','font-size:15px')} ${isNo ? 'Merk fase som fullført' : 'Mark phase as complete'}
+    </button>`;
+}
+
+function renderTips(ph) {
+  const isNo = state.lang === 'no';
+  let html = ph.tips.map(tip => `
+    <div class="tip-card">
+      <div class="tip-ic">${ic(tip.icon,'font-size:18px;color:var(--amber)')}</div>
+      <div class="tip-body">${t({en:tip.en,no:tip.no})}</div>
+    </div>`).join('');
+  if (ph.watchout && ph.watchout.length) {
+    html += `<div class="warn-box">
+      <div class="warn-hd">${ic('warning','font-size:14px')} ${isNo ? 'Vær oppmerksom på' : 'Watch out for'}</div>
+      ${ph.watchout.map(w => `<div class="warn-item">${t({en:w.en,no:w.no})}</div>`).join('')}
+    </div>`;
+  }
+  return html;
+}
+
+function renderMiro(ph) {
+  const m = ph.miro;
+  if (!m) return `<div style="color:var(--muted);font-size:13px">${state.lang==='no' ? 'Ingen Miro-konfigurasjon for denne fasen.' : 'No Miro setup for this phase.'}</div>`;
+  return `
+    <div class="miro-frame">
+      <div class="miro-hd">${ic('dashboard','font-size:15px;color:#FFE644')} ${t(m.frame)}</div>
+      <div class="miro-desc">${t(m.desc)}</div>
+      <div class="miro-stickies">
+        ${m.stickies.map(s => `<div class="sticky" style="background:${s.color}20;border:1px solid ${s.color}40;color:var(--text)">${t(s.label)}</div>`).join('')}
+      </div>
+      ${m.tip ? `<div class="miro-tip">${t(m.tip)}</div>` : ''}
+    </div>
+    <div class="handoff-box">
+      <div class="handoff-hd">${state.lang==='no' ? 'Miro-lenke' : 'Miro Link'}</div>
+      <div class="handoff-body">
+        ${state.lang==='no' ? 'Åpne tavlen din:' : 'Open your board:'}
+        <a href="https://miro.com" target="_blank" style="color:var(--cyan)">miro.com</a>
+        ${state.lang==='no' ? '— Legg til lenken din nedenfor for rask tilgang.' : '— Paste your board link below for quick access.'}
+        <div style="margin-top:10px">
+          <input id="miroBoardUrl" type="text" placeholder="${state.lang==='no' ? 'Lim inn Miro-tavlelenken din...' : 'Paste your Miro board URL...'}"
+            style="width:100%;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:7px;color:var(--text);font-size:12px;font-family:inherit;outline:none;"
+            value="${window._miroUrl || ''}"
+            oninput="window._miroUrl=this.value" />
+          ${window._miroUrl ? `<a href="${window._miroUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;color:var(--cyan);">${ic('open_in_new','font-size:13px')} ${state.lang==='no' ? 'Åpne tavle' : 'Open board'}</a>` : ''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderOutputs(ph) {
+  const checked = state.outputs[ph.id] || new Set();
+  return ph.outputs.map((o, i) => `
+    <div class="out-item" onclick="toggleOutput(${ph.id},${i})">
+      <div class="out-chk${checked.has(i) ? ' on' : ''}">check</div>
+      <div class="out-text">
+        <div class="out-title">${t({en:o.en,no:o.no})}</div>
+        <div class="out-maps">${t(o.maps)}</div>
+      </div>
+    </div>`).join('');
+}
+
+// =============================================
+// INTERACTION
+// =============================================
+function goPhase(id) {
+  state.phase = id;
+  state.tab = 0;
+  renderSidebar();
+  renderHeader();
+  renderTabs();
+  renderBody();
+}
+function setTab(i) {
+  state.tab = i;
+  renderTabs();
+  renderBody();
+}
+function toggleWhy(btn) {
+  const el = btn.nextElementSibling;
+  el.classList.toggle('open');
+  btn.innerHTML = el.classList.contains('open')
+    ? ic('expand_less','font-size:13px') + ' ' + (state.lang==='no' ? 'Skjul' : 'Hide')
+    : ic('info','font-size:13px') + ' ' + (state.lang==='no' ? 'Hvorfor dette spørsmålet?' : 'Why this question?');
+}
+function prevQ(pid) {
+  state.qIndex[pid] = Math.max(0, (state.qIndex[pid] || 0) - 1);
+  renderBody(); renderTabs();
+}
+function nextQ(pid) {
+  const ph = PHASES[pid];
+  state.qIndex[pid] = Math.min(ph.questions.length - 1, (state.qIndex[pid] || 0) + 1);
+  renderBody(); renderTabs();
+}
+function goQ(pid, i) {
+  state.qIndex[pid] = i;
+  renderBody(); renderTabs();
+}
+function toggleAsked(pid, qi) {
+  if (!state.qAsked[pid]) state.qAsked[pid] = new Set();
+  if (state.qAsked[pid].has(qi)) state.qAsked[pid].delete(qi);
+  else state.qAsked[pid].add(qi);
+  renderBody(); renderTabs();
+}
+function toggleCheck(pid, i) {
+  if (!state.checks[pid]) state.checks[pid] = new Set();
+  if (state.checks[pid].has(i)) state.checks[pid].delete(i);
+  else state.checks[pid].add(i);
+  renderBody(); renderTabs();
+}
+function toggleOutput(pid, i) {
+  if (!state.outputs[pid]) state.outputs[pid] = new Set();
+  if (state.outputs[pid].has(i)) state.outputs[pid].delete(i);
+  else state.outputs[pid].add(i);
+  renderBody(); renderTabs();
+}
+function toggleDone(pid) {
+  state.done[pid] = !state.done[pid];
+  renderSidebar(); renderBody();
+}
+function setLang(lang) {
+  state.lang = lang;
+  document.getElementById('btnEN').classList.toggle('active', lang === 'en');
+  document.getElementById('btnNO').classList.toggle('active', lang === 'no');
+  renderSidebar(); renderHeader(); renderTabs(); renderBody();
+}
+function toggleTheme() {
+  const light = document.body.classList.toggle('light-mode');
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.innerHTML = `<span class="ms">${light ? 'dark_mode' : 'light_mode'}</span>`;
+}
+
+// =============================================
+// INIT
+// =============================================
+window._miroUrl = '';
+goPhase(0);
+</script>
+</body>
+</html>

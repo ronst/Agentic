@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic Voice Diagnostic</title>
+<style>
+:root {
+  --bg:#0C0E14; --surface:#131720; --surface2:#1B2030;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.14);
+  --orange:#FF5619; --orange2:#FF7A40; --orange-g:linear-gradient(135deg,#FF5619,#FF8C42);
+  --orange-d:rgba(255,86,25,0.14);
+  --green:#22C55E; --green-d:rgba(34,197,94,0.12);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,0.12);
+  --violet:#A78BFA; --violet-d:rgba(167,139,250,0.12);
+  --cyan:#22D3EE; --cyan-d:rgba(34,211,238,0.10);
+  --rose:#F43F5E; --rose-d:rgba(244,63,94,0.12);
+  --text:#F0F2F7; --muted:rgba(240,242,247,0.55); --faint:rgba(240,242,247,0.22);
+  --r:16px; --rs:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(12,14,20,0.95);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;height:54px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:var(--orange-g);
+  display:flex;align-items:center;justify-content:center;font-size:14px}
+.logo-name{font-size:14px;font-weight:700}
+.logo-sub{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.topbar-right{display:flex;gap:8px;align-items:center}
+
+/* ── PAGE ── */
+.page{max-width:720px;margin:0 auto;padding:32px 20px 100px}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin-bottom:16px}
+.card-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:14px}
+
+/* ── FORMS ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+input,select{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);
+  color:var(--text);font-size:14px;padding:9px 13px;
+  transition:border-color .2s,box-shadow .2s;font-family:inherit;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,86,25,0.15)}
+select option{background:#1B2030}
+input::placeholder{color:var(--faint)}
+
+/* ── QUESTION GUIDE ── */
+.q-guide{margin-bottom:6px}
+.q-row{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:14px 16px;border-radius:12px;
+  border:1px solid transparent;
+  transition:all .3s;
+  margin-bottom:4px;
+}
+.q-row.active-q{
+  background:var(--orange-d);
+  border-color:rgba(255,86,25,0.3);
+}
+.q-row.done-q{
+  opacity:.5;
+}
+.q-badge{
+  width:26px;height:26px;border-radius:8px;
+  background:var(--surface2);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;color:var(--muted);flex-shrink:0;margin-top:1px;
+  transition:all .3s;
+}
+.q-row.active-q .q-badge{background:var(--orange-g);color:#fff;border-color:transparent}
+.q-row.done-q .q-badge{background:var(--green-d);color:var(--green);border-color:rgba(34,197,94,.3)}
+.q-body{}
+.q-text{font-size:14px;font-weight:600;line-height:1.4;margin-bottom:2px}
+.q-hint{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* ── RECORDER ── */
+.recorder-card{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--r);padding:24px;margin-bottom:16px;
+  transition:all .3s;
+}
+.recorder-card.recording{
+  border-color:rgba(244,63,94,0.55);
+  box-shadow:0 0 0 1px rgba(244,63,94,0.15), 0 0 60px rgba(244,63,94,0.08);
+}
+.recorder-card.done{
+  border-color:rgba(34,197,94,0.4);
+}
+
+.rec-top{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.mic-btn{
+  width:64px;height:64px;border-radius:50%;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:26px;
+  transition:all .25s;flex-shrink:0;
+}
+.mic-btn.idle{
+  background:var(--rose-d);color:var(--rose);
+  border:2px solid rgba(244,63,94,0.4);
+}
+.mic-btn.idle:hover{background:rgba(244,63,94,0.25);transform:scale(1.05)}
+.mic-btn.recording{
+  background:var(--rose);color:#fff;
+  animation:micPulse 1.4s ease infinite;
+}
+.mic-btn.done{
+  background:var(--green-d);color:var(--green);
+  border:2px solid rgba(34,197,94,0.4);
+  font-size:22px;
+}
+.mic-btn:disabled{opacity:.35;cursor:not-allowed;animation:none}
+@keyframes micPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(244,63,94,0.5)}
+  60%{box-shadow:0 0 0 14px rgba(244,63,94,0)}
+}
+
+.rec-info{flex:1}
+.rec-status{font-size:16px;font-weight:700;margin-bottom:3px}
+.rec-sub{font-size:12px;color:var(--muted)}
+.rec-timer{font-size:28px;font-weight:800;color:var(--orange);font-variant-numeric:tabular-nums;
+  letter-spacing:-.02em;line-height:1}
+
+/* ── WAVEFORM ── */
+.waveform{height:52px;display:flex;align-items:center;gap:2.5px;margin-bottom:20px;overflow:hidden}
+.wbar{width:3px;border-radius:3px;background:var(--border2);flex-shrink:0;transition:height .08s}
+.recording .wbar{background:var(--rose)}
+.done .wbar{background:rgba(34,197,94,0.5);height:5px!important}
+
+/* ── TRANSCRIPT ── */
+.transcript-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);margin-bottom:8px}
+.transcript{
+  width:100%;background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--rs);color:var(--text);font-size:14px;
+  padding:14px 16px;font-family:inherit;resize:vertical;min-height:120px;
+  line-height:1.65;transition:border-color .2s;
+}
+.transcript:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,86,25,0.12)}
+.transcript::placeholder{color:var(--faint);font-style:italic}
+
+.rec-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+
+/* ── CURRENT Q INDICATOR ── */
+.current-q-bar{
+  background:var(--orange-d);border:1px solid rgba(255,86,25,0.3);
+  border-radius:10px;padding:10px 16px;margin-bottom:16px;
+  font-size:13px;font-weight:600;color:var(--orange2);
+  display:none;
+}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:10px 20px;border-radius:10px;font-size:14px;font-weight:600;
+  border:none;cursor:pointer;transition:all .2s;font-family:inherit;
+}
+.btn-primary{background:var(--orange-g);color:#fff}
+.btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:none}
+.btn-secondary{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--border2);color:var(--text)}
+.btn-danger{background:var(--rose-d);color:var(--rose);border:1px solid rgba(244,63,94,0.3)}
+.btn-danger:hover{background:rgba(244,63,94,0.2)}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:8px}
+
+/* ── NOTICE ── */
+.notice{
+  background:var(--amber-d);border:1px solid rgba(245,158,11,.25);
+  border-radius:10px;padding:12px 16px;font-size:12px;color:var(--amber);
+  margin-bottom:16px;line-height:1.55;
+}
+.notice-green{
+  background:var(--green-d);border:1px solid rgba(34,197,94,.25);
+  border-radius:10px;padding:12px 16px;font-size:12px;color:var(--green);
+  margin-bottom:16px;line-height:1.55;
+}
+
+/* ── CHIPS ── */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.chip-green{background:var(--green-d);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+.chip-amber{background:var(--amber-d);color:var(--amber);border:1px solid rgba(245,158,11,.25)}
+.chip-violet{background:var(--violet-d);color:var(--violet);border:1px solid rgba(167,139,250,.25)}
+.chip-orange{background:var(--orange-d);color:var(--orange2);border:1px solid rgba(255,86,25,.25)}
+.chip-cyan{background:var(--cyan-d);color:var(--cyan);border:1px solid rgba(34,211,238,.25)}
+
+/* ── RESULTS ── */
+#results{display:none;margin-top:8px}
+.r-header{margin-bottom:18px}
+.r-badge{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.09em;padding:4px 12px;border-radius:20px;
+  background:var(--green-d);color:var(--green);border:1px solid rgba(34,197,94,.3);margin-bottom:10px}
+.r-title{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.r-sub{font-size:13px;color:var(--muted)}
+
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.mbox{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.mval{font-size:26px;font-weight:800;color:var(--orange);line-height:1}
+.mval.g{color:var(--green)} .mval.v{color:var(--violet)}
+.mlbl{font-size:11px;color:var(--muted);margin-top:4px}
+
+.sbar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sbar-lbl{font-size:11px;color:var(--muted);width:135px;flex-shrink:0}
+.sbar-track{flex:1;height:6px;background:var(--border2);border-radius:6px;overflow:hidden}
+.sbar-fill{height:100%;border-radius:6px;background:var(--orange-g);transition:width .6s ease}
+.sbar-fill.g{background:linear-gradient(90deg,#16A34A,#22C55E)}
+.sbar-fill.a{background:linear-gradient(90deg,#D97706,#F59E0B)}
+.sbar-val{font-size:11px;font-weight:700;width:28px;text-align:right;flex-shrink:0}
+
+.agent-box{display:flex;align-items:flex-start;gap:14px}
+.agent-icon{width:44px;height:44px;border-radius:12px;background:var(--orange-g);
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.agent-name{font-size:16px;font-weight:700;margin-bottom:4px}
+.agent-desc{font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+
+/* ── COMBINE ── */
+#combine-panel{display:none;margin-top:16px}
+.combine-drop{border:2px dashed var(--border2);border-radius:var(--r);padding:36px;
+  text-align:center;cursor:pointer;background:var(--surface);margin-bottom:14px;transition:all .2s}
+.combine-drop:hover{border-color:var(--orange);background:var(--orange-d)}
+.resp-row{display:flex;align-items:center;gap:10px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:10px;padding:11px 15px;margin-bottom:8px}
+.resp-av{width:30px;height:30px;border-radius:50%;background:var(--orange-g);
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+
+/* ── SCREENS ── */
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .35s ease}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeUp .3s ease}
+
+/* ── WELCOME HERO ── */
+.welcome-hero{
+  text-align:center;padding:48px 0 36px;
+}
+.welcome-steps{
+  display:flex;flex-direction:column;gap:10px;margin:28px 0;text-align:left;
+}
+.step-row{
+  display:flex;align-items:flex-start;gap:14px;padding:14px 16px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+}
+.step-num{
+  width:28px;height:28px;border-radius:8px;background:var(--orange-g);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:#fff;flex-shrink:0;
+}
+.step-lbl{font-size:13px;font-weight:600;margin-bottom:2px}
+.step-desc{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">⚡</div>
+    <div>
+      <div class="logo-name">Agentic Diagnostic</div>
+      <div class="logo-sub">Voice Edition</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-secondary btn-sm" id="combineBtn" onclick="toggleCombine()">🔗 Combine results</button>
+    <button class="btn btn-secondary btn-sm" id="exportBtn" style="display:none" onclick="exportResult()">⬇ Export</button>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1 — WELCOME & PERSONAL DETAILS
+══════════════════════════════════════════ -->
+<div class="screen active" id="screen-1">
+
+  <div class="welcome-hero">
+    <div style="display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;
+      text-transform:uppercase;letter-spacing:.09em;padding:4px 14px;border-radius:20px;
+      background:var(--orange-d);color:var(--orange2);border:1px solid rgba(255,86,25,0.25);margin-bottom:18px">
+      ⚡ AI Readiness · One recording · ~5 min
+    </div>
+    <h1 style="font-size:32px;font-weight:800;letter-spacing:-.03em;margin-bottom:10px;line-height:1.2">What work could<br>AI do for you?</h1>
+    <p style="font-size:15px;color:var(--muted);max-width:480px;margin:0 auto">Answer 6 questions in a single recording. We'll analyse your words and recommend specific AI agents — no workshop needed.</p>
+  </div>
+
+  <div class="welcome-steps">
+    <div class="step-row">
+      <div class="step-num">1</div>
+      <div><div class="step-lbl">Fill in your details below</div><div class="step-desc">Name, role, company and industry — used to personalise your recommendations.</div></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">2</div>
+      <div><div class="step-lbl">Read the 6 questions</div><div class="step-desc">Skim them on the next screen so you know what to cover before you start speaking.</div></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">3</div>
+      <div><div class="step-lbl">Record once, get recommendations</div><div class="step-desc">Speak naturally through all 6 topics in one go. AI analyses your words and suggests agents.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Your details</div>
+    <div class="grid2" style="margin-bottom:12px">
+      <div class="field"><label>Name *</label><input id="w-name" type="text" placeholder="Anna Larsen" /></div>
+      <div class="field"><label>Role / Title</label><input id="w-role" type="text" placeholder="Operations Manager" /></div>
+      <div class="field"><label>Company *</label><input id="w-company" type="text" placeholder="Acme AS" /></div>
+      <div class="field"><label>Department</label><input id="w-dept" type="text" placeholder="Finance, Operations…" /></div>
+    </div>
+    <div class="field" style="margin-bottom:20px">
+      <label>Industry</label>
+      <select id="w-industry">
+        <option value="">Select your industry…</option>
+        <option value="maritime">Maritime</option>
+        <option value="healthcare">Healthcare</option>
+        <option value="finance">Finance & Banking</option>
+        <option value="telecom">Telecom</option>
+        <option value="retail">Retail & E-commerce</option>
+        <option value="manufacturing">Manufacturing</option>
+        <option value="consulting">Consulting & Professional Services</option>
+        <option value="public">Public Sector & NGO</option>
+        <option value="cultural">Culture & Museums</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div id="s1Error" style="display:none;color:var(--rose);font-size:12px;margin-bottom:12px"></div>
+    <button class="btn btn-primary" onclick="goToQuestions()" style="width:100%;justify-content:center;padding:14px;font-size:15px">
+      Start — go to questions →
+    </button>
+    <p style="font-size:11px;color:var(--faint);text-align:center;margin-top:10px">No data leaves your browser &nbsp;·&nbsp; Multiple colleagues can complete this independently</p>
+  </div>
+
+  <!-- COMBINE (always accessible) -->
+  <div id="combine-panel" class="fade-in" style="display:none">
+    <div class="card" style="margin-top:8px">
+      <div class="card-label">Multi-respondent correlation</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Load exported JSON files from colleagues to find shared pain points and AI opportunities across your team.</p>
+      <div class="combine-drop" onclick="document.getElementById('cfi').click()">
+        <div style="font-size:32px">📂</div>
+        <p style="font-size:13px;color:var(--muted);margin-top:8px">Click to load exported JSON files<br><span style="font-size:11px;opacity:.6">Hold Shift or Cmd to select multiple</span></p>
+        <input type="file" id="cfi" accept=".json" multiple style="display:none" onchange="loadFiles(this.files)">
+      </div>
+      <div id="clist"></div>
+      <div id="cresults"></div>
+    </div>
+  </div>
+
+</div><!-- /screen-1 -->
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2 — QUESTIONS & RECORDING
+══════════════════════════════════════════ -->
+<div class="screen" id="screen-2">
+
+  <!-- respondent summary strip -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+    <div>
+      <div id="s2-name" style="font-size:16px;font-weight:700"></div>
+      <div id="s2-meta" style="font-size:12px;color:var(--muted)"></div>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="resetAll()">← Back</button>
+  </div>
+
+  <!-- Browser notice (filled by JS) -->
+  <div class="notice" id="browserNotice" style="display:none"></div>
+
+  <!-- QUESTION GUIDE -->
+  <div class="card">
+    <div class="card-label">Questions to cover — read first, then record</div>
+    <div class="q-guide" id="qGuide"></div>
+  </div>
+
+  <!-- RECORDER -->
+  <div class="recorder-card" id="recCard">
+    <div class="current-q-bar" id="currentQBar"></div>
+    <div class="rec-top">
+      <button class="mic-btn idle" id="micBtn" onclick="toggleRec()">🎙</button>
+      <div class="rec-info">
+        <div class="rec-status" id="recStatus">Ready to record</div>
+        <div class="rec-sub" id="recSub">Tap the mic, speak through all 6 questions, then tap again to stop</div>
+      </div>
+      <div class="rec-timer" id="recTimer" style="display:none">0:00</div>
+    </div>
+    <div class="waveform" id="waveform"></div>
+    <div class="transcript-label">Your recording — speak or type here</div>
+    <textarea class="transcript" id="mainTranscript" rows="6"
+      placeholder="Your words will appear here as you speak… or type directly if you prefer."
+      oninput="onType()"></textarea>
+    <div class="rec-actions">
+      <button class="btn btn-danger btn-sm" id="clearBtn" onclick="clearAll()" style="display:none">✕ Clear &amp; re-record</button>
+    </div>
+  </div>
+
+  <!-- DETECTED SIGNALS -->
+  <div id="signalsCard" style="display:none" class="card fade-in">
+    <div class="card-label">Detected signals</div>
+    <div id="allChips" class="chips"></div>
+  </div>
+
+  <!-- GENERATE -->
+  <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+    <button class="btn btn-primary" id="generateBtn" onclick="generate()" disabled>
+      See my recommendations →
+    </button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results" style="display:none" class="fade-in">
+    <div class="r-header">
+      <div class="r-badge">✅ Diagnostic complete</div>
+      <h2 class="r-title" id="rTitle">Your AI Agent Recommendations</h2>
+      <p class="r-sub" id="rSub"></p>
+    </div>
+    <div class="card">
+      <div class="metric-grid" id="rMetrics"></div>
+      <div id="rBars"></div>
+    </div>
+    <div class="card" id="rAgent"></div>
+    <div class="card" id="rContext"></div>
+    <div class="card" id="rSummary"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+      <button class="btn btn-primary" onclick="exportResult()">⬇ Export results (JSON)</button>
+      <button class="btn btn-secondary" onclick="resetAll()">↩ Start over</button>
+    </div>
+  </div>
+
+</div><!-- /screen-2 -->
+
+</div><!-- /page -->
+
+<script>
+'use strict';
+
+// ─────────────────────────────────────────────
+// SCREEN NAVIGATION
+// ─────────────────────────────────────────────
+function showScreen(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + n).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goToQuestions() {
+  const name    = document.getElementById('w-name').value.trim();
+  const company = document.getElementById('w-company').value.trim();
+  const errEl   = document.getElementById('s1Error');
+  if (!name || !company) {
+    errEl.textContent = 'Please enter your name and company to continue.';
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+
+  // Populate respondent summary on screen 2
+  const role = document.getElementById('w-role').value.trim();
+  const dept = document.getElementById('w-dept').value.trim();
+  document.getElementById('s2-name').textContent = name;
+  document.getElementById('s2-meta').textContent = [role, dept, company].filter(Boolean).join(' · ');
+
+  showScreen(2);
+  buildWave(); // safe to call multiple times — idempotent via dataset flag
+  checkBrowser();
+}
+
+function checkBrowser() {
+  const notice = document.getElementById('browserNotice');
+  if (isFile) {
+    notice.style.display = 'block';
+    notice.innerHTML = '⚠️ <strong>Microphone blocked on file://</strong> — open this file via a local server (e.g. <code style="background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:4px">python3 -m http.server</code> in the same folder). You can still type your answers below.';
+    document.getElementById('micBtn').disabled = true;
+  } else if (!SR) {
+    notice.style.display = 'block';
+    notice.textContent = '⚠️ Your browser doesn\'t support speech recognition. Type your answers directly in the box below.';
+    document.getElementById('micBtn').disabled = true;
+  } else if (isSafari) {
+    notice.className = 'notice-green';
+    notice.style.display = 'block';
+    notice.innerHTML = '🎙 <strong>Safari detected.</strong> Tap the mic and allow microphone access when prompted. Tap again to stop recording.';
+  }
+}
+
+// ─────────────────────────────────────────────
+// QUESTIONS
+// ─────────────────────────────────────────────
+const QS = [
+  { n:1, text:'Walk me through the task at work that takes the most time or causes you the most frustration.',
+         hint:'What is it, and roughly how many hours a week does it take?' },
+  { n:2, text:'Does this task follow the same steps every time, or does it require judgment and case-by-case decisions?',
+         hint:'Fixed process every time, or different each time?' },
+  { n:3, text:'Is the information you need already in digital systems, or do you pull it from different places?',
+         hint:'CRM, ERP, email, spreadsheets, paper, shared drives…' },
+  { n:4, text:'How much of a bottleneck is this — does it slow you or your team down significantly?',
+         hint:'Delays, errors, frustration, blocking others?' },
+  { n:5, text:'If you could change one thing about how your team works to save time or reduce errors, what would it be?',
+         hint:'A wish, a frustration, or something you\'ve seen done better elsewhere.' },
+  { n:6, text:'Are there any concerns about using AI — compliance rules, sensitive data, or technical limits?',
+         hint:'No concern is too small. Constraints help scope the right solution.' },
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+const st = {
+  transcript: '',
+  scores: { repetitiveness:3, ruleBasedness:3, dataAvailability:3, painLevel:3, volumeImpact:3 },
+  process: { name:'Business Process', category:'Other', hoursPerWeek:5 },
+  goals: [], constraints:'', aiReadiness:'medium', riskAppetite:'balanced',
+  result: null,
+  combinedData: [],
+};
+
+// ─────────────────────────────────────────────
+// BROWSER DETECTION
+// ─────────────────────────────────────────────
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+const isFile   = location.protocol === 'file:';
+
+window.addEventListener('DOMContentLoaded', () => {
+  buildGuide();
+});
+
+// ─────────────────────────────────────────────
+// QUESTION GUIDE
+// ─────────────────────────────────────────────
+function buildGuide() {
+  document.getElementById('qGuide').innerHTML = QS.map(q => `
+    <div class="q-row" id="qrow-${q.n}">
+      <div class="q-badge" id="qbadge-${q.n}">${q.n}</div>
+      <div class="q-body">
+        <div class="q-text">${q.text}</div>
+        <div class="q-hint">${q.hint}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─────────────────────────────────────────────
+// WAVEFORM
+// ─────────────────────────────────────────────
+function buildWave() {
+  const wf = document.getElementById('waveform');
+  if (!wf || wf.dataset.built) return;
+  wf.dataset.built = 'true';
+  for (let i = 0; i < 56; i++) {
+    const b = document.createElement('div');
+    b.className = 'wbar';
+    b.style.height = '4px';
+    wf.appendChild(b);
+  }
+}
+
+// ─────────────────────────────────────────────
+// RECORDING
+// ─────────────────────────────────────────────
+let recSession = null;
+
+function toggleRec() {
+  if (recSession?.isOn) stopRec(); else startRec();
+}
+
+function startRec() {
+  if (!SR) return;
+
+  const sess = { rec: new SR(), isOn: true, secs: 0, timer: null, final: st.transcript || '', _raf: null };
+  recSession = sess;
+
+  sess.rec.continuous = !isSafari;
+  sess.rec.interimResults = true;
+  sess.rec.lang = 'en-US';
+
+  sess.rec.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) sess.final += e.results[i][0].transcript + ' ';
+      else interim = e.results[i][0].transcript;
+    }
+    const ta = document.getElementById('mainTranscript');
+    ta.value = sess.final + interim;
+    st.transcript = sess.final;
+    checkLength();
+  };
+
+  sess.rec.onend = () => {
+    if (sess.isOn) { try { sess.rec.start(); } catch(e){} }
+  };
+
+  sess.rec.onerror = (e) => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      sess.isOn = false;
+      setUI('idle');
+      document.getElementById('recSub').textContent = 'Microphone access denied — please type your answers below.';
+    }
+  };
+
+  try { sess.rec.start(); } catch(e) { recSession = null; return; }
+
+  setUI('recording');
+  animateWave(sess);
+
+  sess.timer = setInterval(() => {
+    sess.secs++;
+    const m = Math.floor(sess.secs / 60), s = sess.secs % 60;
+    document.getElementById('recTimer').textContent = m + ':' + String(s).padStart(2,'0');
+    highlightCurrentQ(sess.secs);
+  }, 1000);
+}
+
+function stopRec() {
+  if (!recSession) return;
+  recSession.isOn = false;
+  recSession.rec.onend = null;
+  try { recSession.rec.stop(); } catch(e){}
+  clearInterval(recSession.timer);
+  cancelAnimationFrame(recSession._raf);
+
+  const ta = document.getElementById('mainTranscript');
+  st.transcript = ta.value.trim();
+
+  setUI('done');
+  // freeze wave
+  document.querySelectorAll('.wbar').forEach(b => b.style.height = '5px');
+  // mark all questions done
+  QS.forEach(q => {
+    document.getElementById('qrow-' + q.n).classList.add('done-q');
+    document.getElementById('qrow-' + q.n).classList.remove('active-q');
+    document.getElementById('qbadge-' + q.n).textContent = '✓';
+  });
+  document.getElementById('currentQBar').style.display = 'none';
+
+  runSignals();
+  checkLength();
+}
+
+// ─────────────────────────────────────────────
+// QUESTION HIGHLIGHT (progress guide while recording)
+// Roughly 40 seconds per question
+// ─────────────────────────────────────────────
+const Q_DURATION = 40; // seconds per question
+
+function highlightCurrentQ(secs) {
+  const idx = Math.min(Math.floor(secs / Q_DURATION), QS.length - 1);
+  const q = QS[idx];
+  QS.forEach((qq, i) => {
+    const row = document.getElementById('qrow-' + qq.n);
+    const badge = document.getElementById('qbadge-' + qq.n);
+    row.classList.remove('active-q','done-q');
+    badge.textContent = qq.n;
+    if (i < idx) { row.classList.add('done-q'); badge.textContent = '✓'; }
+    else if (i === idx) row.classList.add('active-q');
+  });
+  const bar = document.getElementById('currentQBar');
+  bar.style.display = 'block';
+  const remaining = Q_DURATION - (secs % Q_DURATION);
+  bar.textContent = `Speaking about Q${q.n}: "${q.text.slice(0,60)}…" — ~${remaining}s remaining`;
+}
+
+// ─────────────────────────────────────────────
+// UI STATE
+// ─────────────────────────────────────────────
+function setUI(mode) {
+  const btn = document.getElementById('micBtn');
+  const card = document.getElementById('recCard');
+  const status = document.getElementById('recStatus');
+  const sub = document.getElementById('recSub');
+  const timer = document.getElementById('recTimer');
+  btn.classList.remove('idle','recording','done');
+  card.classList.remove('recording','done');
+  if (mode === 'recording') {
+    btn.classList.add('recording'); btn.textContent = '⏹';
+    card.classList.add('recording');
+    status.textContent = 'Recording in progress';
+    sub.textContent = 'Speak through all 6 questions — tap the button to stop';
+    timer.style.display = 'block';
+  } else if (mode === 'done') {
+    btn.classList.add('done'); btn.textContent = '✓';
+    card.classList.add('done');
+    status.textContent = 'Recording complete';
+    sub.textContent = 'Review or edit your transcript below, then generate your recommendations';
+    document.getElementById('clearBtn').style.display = 'inline-flex';
+  } else {
+    btn.classList.add('idle'); btn.textContent = '🎙';
+    status.textContent = 'Ready to record';
+    sub.textContent = 'Tap the mic, speak through all 6 questions, then tap again to stop';
+    timer.style.display = 'none';
+    timer.textContent = '0:00';
+  }
+}
+
+// ─────────────────────────────────────────────
+// WAVE ANIMATION
+// ─────────────────────────────────────────────
+function animateWave(sess) {
+  const bars = document.querySelectorAll('.wbar');
+  function tick() {
+    if (!sess.isOn) return;
+    bars.forEach(b => b.style.height = (3 + Math.random() * 42) + 'px');
+    sess._raf = requestAnimationFrame(() => setTimeout(tick, 90));
+  }
+  tick();
+}
+
+// ─────────────────────────────────────────────
+// TYPING FALLBACK
+// ─────────────────────────────────────────────
+function onType() {
+  st.transcript = document.getElementById('mainTranscript').value.trim();
+  checkLength();
+  if (st.transcript.length > 20) runSignals();
+}
+
+function checkLength() {
+  const enough = st.transcript.trim().length > 30;
+  document.getElementById('generateBtn').disabled = !enough;
+}
+
+// ─────────────────────────────────────────────
+// NLP — whole-transcript parse
+// ─────────────────────────────────────────────
+function runSignals() {
+  const chips = parseAll();
+  if (!chips.length) return;
+  const el = document.getElementById('allChips');
+  el.innerHTML = chips.map(c => `<span class="chip ${c.cls}">${c.label}</span>`).join('');
+  document.getElementById('signalsCard').style.display = 'block';
+}
+
+function parseAll() {
+  const t = st.transcript.toLowerCase();
+  const chips = [];
+
+  // ── PROCESS NAME & HOURS ──
+  const kwMap = [
+    ['invoice','Invoice Processing'],['report','Report Generation'],
+    ['approval','Approval Workflow'],['onboarding','Employee Onboarding'],
+    ['customer service','Customer Service'],['data entry','Data Entry'],
+    ['scheduling','Scheduling'],['compliance','Compliance Reporting'],
+    ['email','Email Management'],['document','Document Processing'],
+    ['contract','Contract Management'],['payroll','Payroll Processing'],
+    ['order','Order Management'],['claim','Claims Processing'],
+    ['audit','Audit & Review'],['procurement','Procurement'],
+    ['maintenance','Maintenance Scheduling'],['safety','Safety Inspection'],
+    ['quality','Quality Control'],['forecast','Forecasting'],['tender','Tender Management'],
+  ];
+  for (const [kw,name] of kwMap) { if (t.includes(kw)) { st.process.name = name; break; } }
+
+  const hm = t.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\s*(?:a|per)?\s*week/);
+  const hm2 = t.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)/);
+  if (hm) st.process.hoursPerWeek = parseFloat(hm[1]);
+  else if (hm2) st.process.hoursPerWeek = parseFloat(hm2[1]);
+  else if (t.match(/half.?day/)) st.process.hoursPerWeek = 4;
+  else if (t.match(/full.?day/)) st.process.hoursPerWeek = 8;
+
+  chips.push({label:'📋 '+st.process.name, cls:'chip-orange'});
+  chips.push({label:'⏱ ~'+st.process.hoursPerWeek+'h/wk', cls:'chip-cyan'});
+
+  // ── REPETITIVENESS ──
+  const hiRep = ['daily','every day','each day','every week','constantly','always','all the time','repeatedly','each time','regular'];
+  const loRep = ['occasionally','sometimes','rarely','now and then','once in a while','monthly','quarterly'];
+  const rep = hiRep.some(k=>t.includes(k)) ? 4.5 : loRep.some(k=>t.includes(k)) ? 2 : 3;
+  st.scores.repetitiveness = rep;
+  chips.push(rep>=4 ? {label:'🔁 Highly repetitive',cls:'chip-green'} : rep<=2 ? {label:'🔁 Occasional task',cls:'chip-amber'} : {label:'🔁 Regular task',cls:'chip-violet'});
+
+  // ── RULE-BASED ──
+  const hiR = ['same steps','same process','always the same','template','standard procedure','routine','systematic','checklist','protocol','step by step','predictable','consistent','no variation'];
+  const loR = ['judgment','depends','case by case','varies','different every time','think on my feet','nuance','complex','assess','evaluate','discretion','experience','intuition','unique'];
+  const rhi = hiR.filter(k=>t.includes(k)).length;
+  const rlo = loR.filter(k=>t.includes(k)).length;
+  let ruleSc = 3;
+  if (rhi>rlo) ruleSc = Math.min(5, 3+rhi*0.65); else if (rlo>rhi) ruleSc = Math.max(1, 3-rlo*0.65);
+  st.scores.ruleBasedness = Math.round(ruleSc*10)/10;
+  chips.push(ruleSc>=4 ? {label:'📐 Rule-based',cls:'chip-green'} : ruleSc<=2 ? {label:'🧠 Judgment-heavy',cls:'chip-violet'} : {label:'📐 Partly structured',cls:'chip-amber'});
+
+  // ── DATA AVAILABILITY ──
+  const hiD = ['crm','erp','system','database','digital','automated','software','platform','api','structured','one place','accessible','online','connected'];
+  const loD = ['email','spreadsheet','excel','paper','manual','different places','multiple sources','phone','scattered','hard to find','hunt','silos','not connected'];
+  const dhi = hiD.filter(k=>t.includes(k)).length;
+  const dlo = loD.filter(k=>t.includes(k)).length;
+  let dataSc = 3;
+  if (dhi>dlo) dataSc = Math.min(5, 3+dhi*0.55); else if (dlo>dhi) dataSc = Math.max(1, 3-dlo*0.5);
+  st.scores.dataAvailability = Math.round(dataSc*10)/10;
+  chips.push(dataSc>=4 ? {label:'🗄 Data well-structured',cls:'chip-green'} : dataSc<=2 ? {label:'📨 Data fragmented',cls:'chip-violet'} : {label:'🗄 Partially digital',cls:'chip-amber'});
+
+  // ── PAIN LEVEL ──
+  const hipain = ['major bottleneck','huge problem','very frustrating','terrible','awful','wastes','blocks','delays','massive','always slow','significant','serious','critical','everyone waiting','whole team','costs us'];
+  const mepain = ['frustrating','slow','annoying','time consuming','takes too long','inefficient','could be better'];
+  const lopain = ['minor','not a big deal','works ok','manageable','fine','not really'];
+  let painSc = 3;
+  if (hipain.some(k=>t.includes(k))) painSc = 4.5;
+  else if (mepain.filter(k=>t.includes(k)).length>=2) painSc = 3.8;
+  else if (lopain.some(k=>t.includes(k))) painSc = 2;
+  st.scores.painLevel = Math.round(painSc*10)/10;
+  const tm = t.match(/(\d+)\s*(?:people|colleagues|team members|staff|employees)/);
+  if (tm) { const n=parseInt(tm[1]); st.scores.volumeImpact = n>=20?5:n>=10?4:n>=5?3.5:3; }
+  chips.push(painSc>=4 ? {label:'🔥 High pain point',cls:'chip-violet'} : painSc>=3 ? {label:'⚠️ Moderate friction',cls:'chip-amber'} : {label:'✅ Low friction',cls:'chip-green'});
+
+  // ── STRATEGIC GOALS ──
+  const goalMap = [
+    [['time','faster','speed','efficient','productivity','save time','automate'],'⚡ Efficiency','chip-orange'],
+    [['quality','accuracy','error','mistake','correct','reliable'],'✓ Quality','chip-green'],
+    [['revenue','growth','sales','retention'],'📈 Revenue','chip-cyan'],
+    [['compliance','risk','regulation','audit','gdpr','security'],'🛡 Compliance','chip-violet'],
+    [['customer experience','satisfaction','service'],'⭐ CX','chip-amber'],
+    [['insight','analytics','visibility','trend','dashboard'],'📊 Data Insight','chip-violet'],
+  ];
+  const foundGoals = [];
+  for (const [kws,lbl,cls] of goalMap) { if(kws.some(k=>t.includes(k))) { foundGoals.push({label:lbl,cls}); } }
+  st.goals = foundGoals.map(f=>f.label);
+  foundGoals.forEach(f=>chips.push(f));
+
+  // ── CONSTRAINTS / RISK ──
+  const cautious=['gdpr','sensitive','confidential','privacy','legal','regulated','compliance','restricted','worried','concern','careful','risk','security','not allowed'];
+  const openSig=['open','ready','excited','no concerns','fine with','comfortable','go ahead'];
+  const cc=cautious.filter(k=>t.includes(k)).length;
+  const oc=openSig.filter(k=>t.includes(k)).length;
+  if (cc>=2) { st.riskAppetite='conservative'; st.aiReadiness='low'; chips.push({label:'⚠️ Cautious approach',cls:'chip-amber'}); }
+  else if (oc>=2) { st.riskAppetite='aggressive'; st.aiReadiness='high'; chips.push({label:'🚀 High AI readiness',cls:'chip-green'}); }
+  else { st.riskAppetite='balanced'; st.aiReadiness='medium'; }
+  st.constraints = st.transcript;
+
+  return chips;
+}
+
+// ─────────────────────────────────────────────
+// SYNTHESIS
+// ─────────────────────────────────────────────
+const INDUSTRY_DB = {
+  maritime:     {name:'Maritime',         auto:32, roi:'3–5×', agents:['Port Operations Monitor','Document Compliance Agent','Crew Scheduling Agent']},
+  healthcare:   {name:'Healthcare',       auto:28, roi:'3–5×', agents:['Patient Scheduling Agent','Clinical Documentation Agent','Triage Assistant']},
+  finance:      {name:'Finance',          auto:48, roi:'4–7×', agents:['Invoice Processing Agent','Compliance Monitor','Reporting Agent']},
+  telecom:      {name:'Telecom',          auto:37, roi:'3–6×', agents:['Customer Query Agent','Network Monitor','Billing Dispute Agent']},
+  retail:       {name:'Retail',           auto:52, roi:'4–8×', agents:['Inventory Agent','Customer Service Agent','Returns Agent']},
+  manufacturing:{name:'Manufacturing',    auto:42, roi:'4–7×', agents:['Quality Control Agent','Maintenance Agent','Supply Chain Agent']},
+  consulting:   {name:'Consulting',       auto:24, roi:'2–4×', agents:['Proposal Generation Agent','Knowledge Agent','Research Agent']},
+  public:       {name:'Public Sector',    auto:18, roi:'2–3×', agents:['Citizen Query Agent','Document Classification Agent','Benefits Agent']},
+  cultural:     {name:'Culture & Museums',auto:12, roi:'1.5–3×',agents:['Metadata Enrichment Agent','Visitor Agent','Archive Search Agent']},
+  other:        {name:'General',          auto:30, roi:'3–5×', agents:['Process Automation Agent','Knowledge Agent','Workflow Orchestrator']},
+};
+
+function generate() {
+  parseAll(); // refresh scores from latest transcript
+
+  const s = st.scores;
+  const aScore = s.repetitiveness*.25 + s.ruleBasedness*.25 + s.dataAvailability*.20 + s.painLevel*.15 + s.volumeImpact*.15;
+
+  let type, desc, rate, cost;
+  if (s.ruleBasedness>=4 && s.dataAvailability>=4 && s.repetitiveness>=4)
+    {type='Automation Agent';desc='Fully autonomous — handles the process end-to-end with minimal human oversight.';rate=85;cost=18000;}
+  else if (s.ruleBasedness>=3 && s.dataAvailability>=3)
+    {type='Augmentation Agent';desc='AI handles the routine steps; humans manage exceptions and edge cases.';rate=60;cost=28000;}
+  else if (s.dataAvailability>=4)
+    {type='Intelligence Agent';desc='Surfaces insights and recommendations to support faster, better decisions.';rate=35;cost=22000;}
+  else
+    {type='Orchestration Agent';desc='Coordinates workflow across systems and teams, reducing handoff friction.';rate=55;cost=40000;}
+
+  const hourly = 650;
+  const yrSaved = Math.round(s.repetitiveness>3 ? st.process.hoursPerWeek*(rate/100)*(aScore/5)*52 : st.process.hoursPerWeek*(rate/100)*52);
+  const roi = Math.round(yrSaved * hourly);
+  const payback = Math.round(cost / (roi/12));
+  const confidence = aScore>=4?'High':aScore>=2.8?'Medium':'Low';
+
+  const indKey = document.getElementById('w-industry').value || 'other';
+  const ind = INDUSTRY_DB[indKey] || INDUSTRY_DB.other;
+  const phase = aScore>=4&&s.dataAvailability>=3.5?'Quick Win (0–6 months)':aScore>=3?'Medium Term (6–18 months)':'Strategic (18+ months)';
+
+  const resp = {
+    name: document.getElementById('w-name').value.trim()||'Respondent',
+    role: document.getElementById('w-role').value.trim(),
+    company: document.getElementById('w-company').value.trim(),
+    dept: document.getElementById('w-dept').value.trim(),
+    industry: indKey,
+  };
+
+  document.getElementById('rTitle').textContent = `Recommendations for ${resp.name}`;
+  document.getElementById('rSub').textContent = `${st.process.name} · ${resp.company||'Your organisation'}`;
+
+  document.getElementById('rMetrics').innerHTML = `
+    <div class="mbox"><div class="mval">${aScore.toFixed(1)}<span style="font-size:13px;color:var(--muted)">/5</span></div><div class="mlbl">Agentic Score</div></div>
+    <div class="mbox"><div class="mval g">+${yrSaved}h</div><div class="mlbl">Hours Saved/Year</div></div>
+    <div class="mbox"><div class="mval v">${payback}mo</div><div class="mlbl">Est. Payback</div></div>
+  `;
+
+  const dims=[['Repetitiveness',s.repetitiveness],['Rule-Based',s.ruleBasedness],['Data Availability',s.dataAvailability],['Pain / Impact',s.painLevel],['Volume',s.volumeImpact]];
+  document.getElementById('rBars').innerHTML =
+    '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px">Dimension Scores</div>' +
+    dims.map(([l,v])=>{const p=(v/5)*100,c=v>=4?'g':v>=2.5?'':'a';return`<div class="sbar-row"><div class="sbar-lbl">${l}</div><div class="sbar-track"><div class="sbar-fill ${c}" style="width:${p}%"></div></div><div class="sbar-val">${v.toFixed(1)}</div></div>`;}).join('');
+
+  const ccls = confidence==='High'?'chip-green':confidence==='Medium'?'chip-amber':'chip-violet';
+  document.getElementById('rAgent').innerHTML = `
+    <div class="card-label">Recommended Agent</div>
+    <div class="agent-box">
+      <div class="agent-icon">🤖</div>
+      <div>
+        <div class="agent-name">${st.process.name} · ${type}</div>
+        <div class="agent-desc">${desc}</div>
+        <div class="chips">
+          <span class="chip ${ccls}">${confidence} confidence</span>
+          <span class="chip chip-orange">~${rate}% automation</span>
+          <span class="chip chip-cyan">€${(cost/1000).toFixed(0)}k est. cost</span>
+          <span class="chip chip-green">${phase}</span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('rContext').innerHTML = `
+    <div class="card-label">Industry Context · ${ind.name}</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Common AI agents in this sector: <strong style="color:var(--text)">${ind.agents.join(' · ')}</strong></div>
+    <div style="font-size:13px;color:var(--muted)">Typical ROI: <span style="color:var(--green);font-weight:700">${ind.roi}</span> &nbsp;·&nbsp; Sector automation maturity: <span style="color:var(--orange2);font-weight:700">${ind.auto}%</span></div>
+  `;
+
+  document.getElementById('rSummary').innerHTML = `
+    <div class="card-label">What we detected</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.9">
+      <div><strong style="color:var(--text)">Process:</strong> ${st.process.name} — ${st.process.hoursPerWeek}h/week</div>
+      <div><strong style="color:var(--text)">Strategic goals:</strong> ${st.goals.length?st.goals.join(', '):'Operational efficiency'}</div>
+      <div><strong style="color:var(--text)">AI readiness:</strong> ${cap(st.aiReadiness)} &nbsp;·&nbsp; Risk appetite: ${cap(st.riskAppetite)}</div>
+    </div>
+  `;
+
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('exportBtn').style.display = 'inline-flex';
+
+  st.result = { resp, process:st.process, scores:s, agenticScore:+aScore.toFixed(2),
+    agentType:type, autoRate:rate, cost, yrSaved, roi, payback, confidence, phase,
+    goals:st.goals, constraints:st.constraints, aiReadiness:st.aiReadiness,
+    riskAppetite:st.riskAppetite, timestamp:new Date().toISOString() };
+
+  setTimeout(()=>document.getElementById('results').scrollIntoView({behavior:'smooth'}),80);
+}
+
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+
+// ─────────────────────────────────────────────
+// CLEAR / RESET
+// ─────────────────────────────────────────────
+function clearAll() {
+  if (recSession?.isOn) stopRec();
+  st.transcript = '';
+  document.getElementById('mainTranscript').value = '';
+  document.getElementById('signalsCard').style.display = 'none';
+  document.getElementById('clearBtn').style.display = 'none';
+  document.getElementById('generateBtn').disabled = true;
+  document.querySelectorAll('.wbar').forEach(b=>b.style.height='4px');
+  QS.forEach(q=>{ document.getElementById('qrow-'+q.n).classList.remove('active-q','done-q'); document.getElementById('qbadge-'+q.n).textContent=q.n; });
+  document.getElementById('currentQBar').style.display='none';
+  setUI('idle');
+  recSession = null;
+}
+
+function resetAll() {
+  clearAll();
+  document.getElementById('results').style.display='none';
+  document.getElementById('exportBtn').style.display='none';
+  document.getElementById('browserNotice').style.display='none';
+  Object.assign(st,{transcript:'',scores:{repetitiveness:3,ruleBasedness:3,dataAvailability:3,painLevel:3,volumeImpact:3},
+    process:{name:'Business Process',category:'Other',hoursPerWeek:5},
+    goals:[],constraints:'',aiReadiness:'medium',riskAppetite:'balanced',result:null});
+  showScreen(1);
+}
+
+// ─────────────────────────────────────────────
+// EXPORT
+// ─────────────────────────────────────────────
+function exportResult() {
+  if (!st.result) { generate(); return; }
+  const blob = new Blob([JSON.stringify(st.result,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `agentic-${(st.result.resp?.name||'result').replace(/\s+/g,'-').toLowerCase()}-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+// ─────────────────────────────────────────────
+// COMBINE
+// ─────────────────────────────────────────────
+function toggleCombine() {
+  // Always show on screen 1 first
+  showScreen(1);
+  const p = document.getElementById('combine-panel');
+  p.style.display = p.style.display==='block' ? 'none' : 'block';
+  if (p.style.display==='block') setTimeout(()=>p.scrollIntoView({behavior:'smooth'}),50);
+}
+
+function loadFiles(files) {
+  Array.from(files).forEach(f=>{
+    const r=new FileReader(); r.onload=e=>{
+      try {
+        const d=JSON.parse(e.target.result);
+        const key=(d.resp?.name||d.respondent?.name||'')+d.timestamp;
+        if (!st.combinedData.find(x=>((x.resp?.name||x.respondent?.name)||'')+x.timestamp===key))
+          st.combinedData.push(d);
+        renderCombined();
+      } catch(err){alert('Could not read '+f.name);}
+    }; r.readAsText(f);
+  });
+}
+
+function renderCombined() {
+  const data = st.combinedData;
+  if (!data.length) return;
+
+  const getName = d => d.resp?.name || d.respondent?.name || '?';
+  const getRole = d => d.resp?.role || d.respondent?.role || '';
+  const getScore = d => d.agenticScore || 3;
+
+  document.getElementById('clist').innerHTML = data.map((d,i)=>`
+    <div class="resp-row">
+      <div class="resp-av">${getName(d).charAt(0).toUpperCase()}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600">${getName(d)}</div>
+        <div style="font-size:11px;color:var(--muted)">${getRole(d)} · Score: ${getScore(d)}/5 · ${d.agentType||''}</div>
+      </div>
+      <span class="chip ${getScore(d)>=4?'chip-green':getScore(d)>=2.8?'chip-amber':'chip-violet'}">${d.confidence||'—'}</span>
+      <button onclick="st.combinedData.splice(${i},1);renderCombined()" style="background:none;border:none;color:var(--faint);cursor:pointer;font-size:18px;padding:4px">×</button>
+    </div>
+  `).join('');
+
+  const avg = key => data.reduce((s,d)=>s+(d.scores?.[key]||3),0)/data.length;
+  const avgSc = (data.reduce((s,d)=>s+getScore(d),0)/data.length).toFixed(2);
+  const totalHrs = data.reduce((s,d)=>s+(d.yrSaved||0),0);
+  const avgPb = Math.round(data.reduce((s,d)=>s+(d.payback||12),0)/data.length);
+  const hc = v=>v>=4?'chip-green':v>=2.8?'chip-amber':'chip-violet';
+  const skeys=[['repetitiveness','Rep.'],['ruleBasedness','Rule'],['dataAvailability','Data'],['painLevel','Pain'],['volumeImpact','Volume']];
+
+  const pCounts={};
+  data.forEach(d=>{const p=d.process?.name||'Unknown';pCounts[p]=(pCounts[p]||0)+1;});
+
+  document.getElementById('cresults').innerHTML = `
+    <div style="margin-top:14px">
+      <div class="metric-grid">
+        <div class="mbox"><div class="mval">${avgSc}<span style="font-size:12px;color:var(--muted)">/5</span></div><div class="mlbl">Avg Score</div></div>
+        <div class="mbox"><div class="mval g">+${totalHrs.toLocaleString()}h</div><div class="mlbl">Combined Hours/Year</div></div>
+        <div class="mbox"><div class="mval v">${avgPb}mo</div><div class="mlbl">Avg Payback</div></div>
+      </div>
+      <div style="overflow-x:auto;margin-top:14px">
+        <table style="border-collapse:collapse;width:100%;font-size:12px">
+          <thead><tr>
+            <th style="text-align:left;padding:6px 8px;color:var(--muted)">Respondent</th>
+            ${skeys.map(([,l])=>`<th style="padding:6px 8px;color:var(--muted);text-align:center">${l}</th>`).join('')}
+            <th style="padding:6px 8px;color:var(--muted);text-align:center">Score</th>
+          </tr></thead>
+          <tbody>
+            ${data.map(d=>`<tr>
+              <td style="padding:6px 8px;font-weight:600">${getName(d)}<br><span style="font-size:10px;color:var(--muted)">${getRole(d)}</span></td>
+              ${skeys.map(([k])=>{const v=d.scores?.[k]||3;return`<td style="padding:4px 8px;text-align:center"><span class="chip ${hc(v)}">${v.toFixed(1)}</span></td>`;}).join('')}
+              <td style="padding:4px 8px;text-align:center;font-weight:700;color:var(--orange2)">${getScore(d).toFixed(1)}</td>
+            </tr>`).join('')}
+            <tr style="border-top:1px solid var(--border2)">
+              <td style="padding:8px;font-weight:700;color:var(--muted)">Average</td>
+              ${skeys.map(([k])=>{const v=avg(k);return`<td style="padding:4px 8px;text-align:center"><span class="chip ${hc(v)}">${v.toFixed(1)}</span></td>`;}).join('')}
+              <td style="padding:4px 8px;text-align:center;font-weight:700;color:var(--orange2)">${avgSc}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:14px">
+        <div class="card-label" style="margin-bottom:10px">Shared Pain Points</div>
+        ${Object.entries(pCounts).sort((a,b)=>b[1]-a[1]).map(([name,c])=>`
+          <div class="sbar-row"><div class="sbar-lbl" style="width:160px">${name}</div>
+          <div class="sbar-track"><div class="sbar-fill" style="width:${(c/data.length)*100}%"></div></div>
+          <div class="sbar-val">${c}/${data.length}</div></div>
+        `).join('')}
+      </div>
+      <div style="margin-top:14px">
+        <div class="card-label" style="margin-bottom:8px">Shared Goals</div>
+        <div class="chips">${[...new Set(data.flatMap(d=>d.goals||[]))].map(g=>`<span class="chip chip-orange">${g}</span>`).join('')||'<span style="color:var(--faint);font-size:13px">None detected</span>'}</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="exportCombined()" style="margin-top:14px">⬇ Export combined report</button>
+    </div>
+  `;
+}
+
+function exportCombined() {
+  const blob=new Blob([JSON.stringify({generatedAt:new Date().toISOString(),respondents:st.combinedData},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`agentic-combined-${new Date().toISOString().slice(0,10)}.json`;a.click();
+}
+</script>
+</body>
+</html>
